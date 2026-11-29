@@ -17,7 +17,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test import tests_settings
         from speedy.core.base.test.mixins import TestCaseMixin
         from speedy.core.base.test.models import SiteTestCase
-        from speedy.core.base.test.decorators import only_on_sites_with_login
+        from speedy.core.base.test.decorators import only_on_speedy_net, only_on_speedy_match, only_on_sites_with_login
         from speedy.core.friends.test.mixins import SpeedyCoreFriendsModelsMixin, SpeedyCoreFriendsLanguageMixin
         from speedy.core.base.test.utils import get_django_settings_class_with_override_settings
 
@@ -68,55 +68,43 @@ if (django_settings.TESTS):
                 r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second=200)
 
+            @only_on_speedy_net
             def test_visitor_can_open_the_page(self):
                 """
                 Verify an anonymous visitor can open a user's friend list page on Speedy Net. Skipped on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                    r = self.client.get(path=self.first_user_friends_list_url)
-                    self.assertEqual(first=r.status_code, second=200)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url)
+                self.assertEqual(first=r.status_code, second=200)
 
+            @only_on_speedy_match
             def test_visitor_cannot_open_the_page(self):
                 """
                 Asserts a logged-out visitor is redirected to the login page when trying to view the friends list page on Speedy Match. Skipped on Speedy Net, since the page is public.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Net.")
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.client.logout()
-                    r = self.client.get(path=self.first_user_friends_list_url)
-                    self.assertRedirects(response=r, expected_url='/login/?next={}'.format(self.first_user_friends_list_url), status_code=302, target_status_code=200)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
+                self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url)
+                self.assertRedirects(response=r, expected_url='/login/?next={}'.format(self.first_user_friends_list_url), status_code=302, target_status_code=200)
 
+            @only_on_speedy_net
             def test_user_can_open_other_users_friends_page(self):
                 """
                 Verify a logged-in user can open another user's friend list page on Speedy Net. Skipped on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    r = self.client.get(path=self.second_user_friends_list_url)
-                    self.assertEqual(first=r.status_code, second=200)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                r = self.client.get(path=self.second_user_friends_list_url)
+                self.assertEqual(first=r.status_code, second=200)
 
+            @only_on_speedy_match
             def test_user_cannot_open_other_users_friends_page(self):
                 """
                 Asserts a logged-in user gets a 403 Forbidden response when trying to view another user's friends page on Speedy Match, since friend lists are irrelevant there. Skipped on Speedy Net, since the page is public.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Net.")
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    r = self.client.get(path=self.second_user_friends_list_url)
-                    self.assertEqual(first=r.status_code, second=403)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
+                r = self.client.get(path=self.second_user_friends_list_url)
+                self.assertEqual(first=r.status_code, second=403)
 
             def test_user_can_open_his_friends_page(self):
                 """

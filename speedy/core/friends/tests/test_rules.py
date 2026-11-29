@@ -10,7 +10,7 @@ if (django_settings.TESTS):
         from friendship.models import Friend
 
         from speedy.core.base.test.models import SiteTestCase
-        from speedy.core.base.test.decorators import only_on_sites_with_login
+        from speedy.core.base.test.decorators import only_on_speedy_net, only_on_speedy_match, only_on_sites_with_login
 
         from speedy.core.accounts.test.user_factories import ActiveUserFactory
 
@@ -109,49 +109,37 @@ if (django_settings.TESTS):
                 """
                 self.assertIs(expr1=self.user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=True)
 
+            @only_on_speedy_net
             def test_user_can_view_another_user_friend_list(self):
                 """
                 Asserts any user can view another user's friend list on Speedy Net. Skipped on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertIs(expr1=self.user.has_perm(perm='friends.view_friend_list', obj=self.other_user), expr2=True)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                self.assertIs(expr1=self.user.has_perm(perm='friends.view_friend_list', obj=self.other_user), expr2=True)
 
+            @only_on_speedy_match
             def test_user_cannot_view_another_user_friend_list(self):
                 """
                 Asserts the user has no permission to view another user's friend list on Speedy Match, since friend lists are irrelevant there. Skipped on Speedy Net, since friend lists are always visible.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Net.")
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertIs(expr1=self.user.has_perm(perm='friends.view_friend_list', obj=self.other_user), expr2=False)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
+                self.assertIs(expr1=self.user.has_perm(perm='friends.view_friend_list', obj=self.other_user), expr2=False)
 
+            @only_on_speedy_net
             def test_anonymous_user_can_view_friend_list(self):
                 """
                 Asserts an anonymous user has permission to view a user's friend list on Speedy Net. Skipped on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertIs(expr1=self.anonymous_user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=True)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                self.assertIs(expr1=self.anonymous_user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=True)
 
+            @only_on_speedy_match
             def test_anonymous_user_cannot_view_friend_list(self):
                 """
                 Asserts an anonymous user has no permission to view a user's friend list on Speedy Match. Skipped on Speedy Net, since friend lists are always visible.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Net.")
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertIs(expr1=self.anonymous_user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=False)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
+                self.assertIs(expr1=self.anonymous_user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=False)
 
         @only_on_sites_with_login
         class RemoveRulesOnlyEnglishTestCase(SiteTestCase):

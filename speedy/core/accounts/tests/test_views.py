@@ -16,7 +16,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test import tests_settings
         from speedy.core.base.test.mixins import TestCaseMixin
         from speedy.core.base.test.models import SiteTestCase
-        from speedy.core.base.test.decorators import only_on_sites_with_login
+        from speedy.core.base.test.decorators import only_on_speedy_net, only_on_sites_with_login
         from speedy.core.base.test.utils import get_random_user_password
         from speedy.core.accounts.test.mixins import SpeedyCoreAccountsModelsMixin, SpeedyCoreAccountsUserEmailAddressModelsMixin, SpeedyCoreAccountsLanguageMixin
 
@@ -4345,18 +4345,14 @@ if (django_settings.TESTS):
                 :param speedy_match_profile_is_active: The expected activation state of the user's Speedy Match profile after the activation.
                 :type speedy_match_profile_is_active: bool
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    r = self.client.post(path=self.page_url)
-                    self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=302)
-                    user = User.objects.get(pk=self.user.pk)
-                    self.assertEqual(first=user.is_active, second=True)
-                    self.assertEqual(first=user.profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_match_profile.is_active, second=speedy_match_profile_is_active)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                r = self.client.post(path=self.page_url)
+                self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=302)
+                user = User.objects.get(pk=self.user.pk)
+                self.assertEqual(first=user.is_active, second=True)
+                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
+                self.assertEqual(first=user.speedy_match_profile.is_active, second=speedy_match_profile_is_active)
 
             def test_visitor_has_no_access(self):
                 """
@@ -4446,6 +4442,7 @@ if (django_settings.TESTS):
                     unconfirmed_email_address_count=0,
                 )
 
+            @only_on_speedy_net
             def test_inactive_user_can_request_activation(self):
                 """
                 Verify posting to the page activates the user on Speedy Net but not on Speedy Match, and redirects. Skipped on Speedy Match.
@@ -4485,6 +4482,7 @@ if (django_settings.TESTS):
                     unconfirmed_email_address_count=0,
                 )
 
+            @only_on_speedy_net
             def test_inactive_user_can_request_activation(self):
                 """
                 Verify posting to the page activates the user on both Speedy Net and Speedy Match, and redirects. Skipped on Speedy Match.

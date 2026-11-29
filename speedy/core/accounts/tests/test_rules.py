@@ -6,7 +6,7 @@ from django.conf import settings as django_settings
 if (django_settings.TESTS):
     if (django_settings.LOGIN_ENABLED):
         from speedy.core.base.test.models import SiteTestCase
-        from speedy.core.base.test.decorators import only_on_sites_with_login
+        from speedy.core.base.test.decorators import only_on_speedy_net, only_on_speedy_match, only_on_sites_with_login
         from speedy.core.accounts.test.user_factories import ActiveUserFactory
 
         from speedy.core.accounts.models import User
@@ -69,28 +69,22 @@ if (django_settings.TESTS):
                 self.assertIs(expr1=self.user.has_perm(perm='accounts.view_profile', obj=self.other_user), expr2=False)
                 self.assertIs(expr1=self.other_user.has_perm(perm='accounts.view_profile', obj=self.user), expr2=False)
 
+            @only_on_speedy_net
             def test_doron_and_jennifer_have_access(self):
                 """
                 Verify both users can view each other's profile on Speedy Net. Skipped on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertIs(expr1=self.doron.has_perm(perm='accounts.view_profile', obj=self.jennifer), expr2=True)
-                    self.assertIs(expr1=self.jennifer.has_perm(perm='accounts.view_profile', obj=self.doron), expr2=True)
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Match.")
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                self.assertIs(expr1=self.doron.has_perm(perm='accounts.view_profile', obj=self.jennifer), expr2=True)
+                self.assertIs(expr1=self.jennifer.has_perm(perm='accounts.view_profile', obj=self.doron), expr2=True)
 
+            @only_on_speedy_match
             def test_doron_and_jennifer_have_no_access(self):
                 """
                 Asserts that neither Doron nor Jennifer have profile view access to each other by default on Speedy Match. Skipped on Speedy Net, since profiles are always visible.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.skipTest(reason="This test is irrelevant in Speedy Net.")
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertIs(expr1=self.doron.has_perm(perm='accounts.view_profile', obj=self.jennifer), expr2=False)
-                    self.assertIs(expr1=self.jennifer.has_perm(perm='accounts.view_profile', obj=self.doron), expr2=False)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
+                self.assertIs(expr1=self.doron.has_perm(perm='accounts.view_profile', obj=self.jennifer), expr2=False)
+                self.assertIs(expr1=self.jennifer.has_perm(perm='accounts.view_profile', obj=self.doron), expr2=False)
 
 
