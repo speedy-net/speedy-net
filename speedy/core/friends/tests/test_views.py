@@ -44,6 +44,30 @@ if (django_settings.TESTS):
                 self.first_user_friends_list_url = '/{}/friends/'.format(self.first_user.slug)
                 self.second_user_friends_list_url = '/{}/friends/'.format(self.second_user.slug)
 
+            def run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(self, user_agent):
+                """
+                Asserts a user agent of a crawler gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+
+                :param user_agent: The user agent of the request, which contains the name of the crawler followed by a slash.
+                :type user_agent: str
+                """
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
+
+            def run_test_user_agent_without_slash_is_not_blocked(self, user_agent):
+                """
+                Asserts a user agent of a crawler gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+
+                :param user_agent: The user agent of the request, which contains the name of the crawler without a slash.
+                :type user_agent: str
+                """
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second=200)
+
             def test_visitor_can_open_the_page(self):
                 """
                 Verify an anonymous visitor can open a user's friend list page on Speedy Net. Skipped on Speedy Match.
@@ -105,37 +129,25 @@ if (django_settings.TESTS):
                 """
                 Asserts a user agent which contains "Googlebot/" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
+                self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
 
             def test_user_agent_with_googlebot_without_slash_is_not_blocked(self):
                 """
                 Asserts a user agent which contains "Googlebot" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot 2.1)')
-                self.assertEqual(first=r.status_code, second=200)
+                self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (compatible; Googlebot 2.1)')
 
             def test_user_agent_with_meta_webindexer_slash_is_blocked_only_on_speedy_net(self):
                 """
                 Asserts a user agent which contains "meta-webindexer/" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT='Mozilla/5.0 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))')
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
+                self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))')
 
             def test_user_agent_with_meta_webindexer_without_slash_is_not_blocked(self):
                 """
                 Asserts a user agent which contains "meta-webindexer" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT='Mozilla/5.0 (compatible; meta-webindexer 1.1)')
-                self.assertEqual(first=r.status_code, second=200)
+                self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (compatible; meta-webindexer 1.1)')
 
 
         @only_on_sites_with_login
