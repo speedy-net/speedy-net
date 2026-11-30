@@ -148,6 +148,12 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36')
 
+            def test_user_agent_with_firefox_125_is_blocked_only_on_speedy_net(self):
+                """
+                Asserts a user agent which contains "Firefox/125.0" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                """
+                self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
+
 
         @only_on_sites_with_login
         class ReceivedFriendshipRequestsListViewOnlyEnglishTestCase(SiteTestCase):
