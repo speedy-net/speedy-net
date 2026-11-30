@@ -49,6 +49,20 @@ if (django_settings.TESTS):
             self.assertEqual(first=r.status_code, second=200)
             self.assertTemplateUsed(response=r, template_name=self.template_name)
 
+        def test_visitor_with_old_chrome_user_agent_is_denied(self):
+            """
+            Asserts a visitor with a user agent of Chrome version 90 gets a 403 Forbidden response.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.0.0 Safari/537.36')
+            self.assertEqual(first=r.status_code, second=403)
+
+        def test_visitor_with_old_firefox_user_agent_is_denied(self):
+            """
+            Asserts a visitor with a user agent of Firefox version 90 gets a 403 Forbidden response.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:90.0) Gecko/20100101 Firefox/90.0')
+            self.assertEqual(first=r.status_code, second=403)
+
         def test_non_canonical_path_redirects_permanently_to_canonical_path(self):
             """
             Tests that requesting the page with an extra query string redirects permanently (301) to the canonical page URL.
