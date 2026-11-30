@@ -12,7 +12,29 @@ if (django_settings.TESTS):
     from speedy.core.base.test.models import SiteTestCase
 
 
-    class StaticBaseViewTestCaseMixin(TestCaseMixin):
+    class DisallowedUserAgentsTestCaseMixin(TestCaseMixin):
+        """
+        A mixin for test cases which test that old browser user agents are denied.
+
+        Test cases using this mixin must set `self.page_url` (the URL path of a page which is accessible to visitors) in `set_up`.
+        """
+
+        def test_visitor_with_old_chrome_user_agent_is_denied(self):
+            """
+            Asserts a visitor with a user agent of Chrome version 90 gets a 403 Forbidden response.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.0.0 Safari/537.36')
+            self.assertEqual(first=r.status_code, second=403)
+
+        def test_visitor_with_old_firefox_user_agent_is_denied(self):
+            """
+            Asserts a visitor with a user agent of Firefox version 90 gets a 403 Forbidden response.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:90.0) Gecko/20100101 Firefox/90.0')
+            self.assertEqual(first=r.status_code, second=403)
+
+
+    class StaticBaseViewTestCaseMixin(DisallowedUserAgentsTestCaseMixin, TestCaseMixin):
         """
         A mixin for test cases of views which redirect non-canonical paths to the canonical path.
 
@@ -48,20 +70,6 @@ if (django_settings.TESTS):
             r = self.client.get(path=self.page_url)
             self.assertEqual(first=r.status_code, second=200)
             self.assertTemplateUsed(response=r, template_name=self.template_name)
-
-        def test_visitor_with_old_chrome_user_agent_is_denied(self):
-            """
-            Asserts a visitor with a user agent of Chrome version 90 gets a 403 Forbidden response.
-            """
-            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.0.0 Safari/537.36')
-            self.assertEqual(first=r.status_code, second=403)
-
-        def test_visitor_with_old_firefox_user_agent_is_denied(self):
-            """
-            Asserts a visitor with a user agent of Firefox version 90 gets a 403 Forbidden response.
-            """
-            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:90.0) Gecko/20100101 Firefox/90.0')
-            self.assertEqual(first=r.status_code, second=403)
 
         def test_non_canonical_path_redirects_permanently_to_canonical_path(self):
             """
@@ -100,7 +108,7 @@ if (django_settings.TESTS):
             self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
 
-    class WwwViewOnlyEnglishTestCase(SiteTestCase):
+    class WwwViewOnlyEnglishTestCase(DisallowedUserAgentsTestCaseMixin, SiteTestCase):
         """
         Test the "www" welcome page of the site, handled by LocaleDomainMiddleware (English only, since the "www" page is always in English).
         """
@@ -113,6 +121,7 @@ if (django_settings.TESTS):
             self.www_host = 'www.{domain}'.format(domain=self.site.domain)
             self.www_page_url = '//{www_host}/'.format(www_host=self.www_host)
             self.client = self.client_class(HTTP_HOST=self.www_host)
+            self.page_url = '/'
 
         def tear_down(self):
             """
