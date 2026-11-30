@@ -35,7 +35,7 @@ if (django_settings.TESTS):
 
             def set_up(self):
                 """
-                Create two active users and log in as the first user.
+                Create two active users, log in as the first user, and build the friends list page URLs of both users and of a nonexistent user (which returns 404).
                 """
                 super().set_up()
                 self.first_user = ActiveUserFactory()
@@ -43,10 +43,11 @@ if (django_settings.TESTS):
                 self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
                 self.first_user_friends_list_url = '/{}/friends/'.format(self.first_user.slug)
                 self.second_user_friends_list_url = '/{}/friends/'.format(self.second_user.slug)
+                self.nonexistent_user_friends_list_url = '/{}aaaaaaaa/friends/'.format(self.first_user.slug)
 
             def run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(self, user_agent):
                 """
-                Asserts a user agent of a crawler gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent of a crawler gets a 403 Forbidden response on Speedy Net (as an anonymous user), for the friends list page of an existing user and of a nonexistent user, and on Speedy Match gets a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
 
                 :param user_agent: The user agent of the request, which contains the name of the crawler followed by a slash.
                 :type user_agent: str
@@ -55,10 +56,12 @@ if (django_settings.TESTS):
                     self.client.logout()
                 r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
+                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
 
             def run_test_user_agent_without_slash_is_not_blocked(self, user_agent):
                 """
-                Asserts a user agent of a crawler gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent of a crawler gets a 200 OK response for the friends list page of an existing user and a 404 Not Found response for a nonexistent user, on both sites (on Speedy Net as an anonymous user).
 
                 :param user_agent: The user agent of the request, which contains the name of the crawler without a slash.
                 :type user_agent: str
@@ -67,6 +70,8 @@ if (django_settings.TESTS):
                     self.client.logout()
                 r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second=200)
+                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second=404)
 
             @only_on_speedy_net
             def test_visitor_can_open_the_page(self):
