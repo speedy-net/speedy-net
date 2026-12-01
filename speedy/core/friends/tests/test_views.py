@@ -154,6 +154,18 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
 
+            def test_user_agent_with_chrome_150_is_not_blocked(self):
+                """
+                Asserts a user agent which contains "Chrome/150.0.0.0 Safari/537.36" gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                """
+                self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36')
+
+            def test_user_agent_with_firefox_150_is_not_blocked(self):
+                """
+                Asserts a user agent which contains "Firefox/150.0" gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                """
+                self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0')
+
 
         @only_on_sites_with_login
         class ReceivedFriendshipRequestsListViewOnlyEnglishTestCase(SiteTestCase):
