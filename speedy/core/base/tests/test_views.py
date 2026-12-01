@@ -47,6 +47,20 @@ if (django_settings.TESTS):
             r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
             self.assertEqual(first=r.status_code, second=(403 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) else 200))
 
+        def test_visitor_with_chrome_150_user_agent_is_allowed(self):
+            """
+            Asserts a visitor with a user agent of Chrome version 150 gets a 200 OK response on all sites.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36')
+            self.assertEqual(first=r.status_code, second=200)
+
+        def test_visitor_with_firefox_150_user_agent_is_allowed(self):
+            """
+            Asserts a visitor with a user agent of Firefox version 150 gets a 200 OK response on all sites.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0')
+            self.assertEqual(first=r.status_code, second=200)
+
 
     class StaticBaseViewTestCaseMixin(DisallowedUserAgentsTestCaseMixin, TestCaseMixin):
         """
