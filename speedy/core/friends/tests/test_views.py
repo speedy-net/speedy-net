@@ -78,8 +78,7 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.logout()
-                self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
                     self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
                 self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
 
@@ -92,8 +91,7 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.logout()
-                self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
                     self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
                 self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
 
