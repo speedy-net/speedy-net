@@ -47,7 +47,7 @@ if (django_settings.TESTS):
 
             def run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(self, user_agent):
                 """
-                Asserts a user agent of a crawler gets a 403 Forbidden response on Speedy Net (as an anonymous user), for the friends list page of an existing user and of a nonexistent user, and on Speedy Match gets a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
+                Asserts a user agent of a crawler gets a 403 Forbidden response on Speedy Net, for the friends list page of an existing user (as an anonymous user and as a logged in user) and of a nonexistent user (as an anonymous user), and on Speedy Match gets a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
 
                 :param user_agent: The user agent of the request, which contains the name of the crawler followed by a slash.
                 :type user_agent: str
@@ -58,10 +58,14 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
                 r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
 
             def run_test_user_agent_without_slash_is_not_blocked(self, user_agent):
                 """
-                Asserts a user agent of a crawler gets a 200 OK response for the friends list page of an existing user and a 404 Not Found response for a nonexistent user, on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent of a crawler gets a 200 OK response for the friends list page of an existing user (on Speedy Net as an anonymous user and as a logged in user) and a 404 Not Found response for a nonexistent user (on Speedy Net as an anonymous user), on both sites.
 
                 :param user_agent: The user agent of the request, which contains the name of the crawler without a slash.
                 :type user_agent: str
@@ -72,6 +76,10 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second=404)
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second=200)
 
             @only_on_speedy_net
             def test_visitor_can_open_the_page(self):
@@ -120,61 +128,61 @@ if (django_settings.TESTS):
 
             def test_user_agent_with_googlebot_slash_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "Googlebot/" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "Googlebot/" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
 
             def test_user_agent_with_googlebot_without_slash_is_not_blocked(self):
                 """
-                Asserts a user agent which contains "Googlebot" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent which contains "Googlebot" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
                 """
                 self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (compatible; Googlebot 2.1)')
 
             def test_user_agent_with_meta_webindexer_slash_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "meta-webindexer/" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "meta-webindexer/" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))')
 
             def test_user_agent_with_meta_webindexer_without_slash_is_not_blocked(self):
                 """
-                Asserts a user agent which contains "meta-webindexer" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent which contains "meta-webindexer" without the slash gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
                 """
                 self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (compatible; meta-webindexer 1.1)')
 
             def test_user_agent_with_petalbot_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "PetalBot;" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "PetalBot;" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Linux; Android 7.0;) AppleWebKit/537.36 (HTML, like Gecko) Mobile Safari/537.36 (compatible; PetalBot;+https://webmaster.petalsearch.com/site/petalbot)')
 
             def test_user_agent_with_facebookexternalhit_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "facebookexternalhit/" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "facebookexternalhit/" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0')
 
             def test_user_agent_with_chrome_125_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "Chrome/125.0.0.0 Safari/537.36" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "Chrome/125.0.0.0 Safari/537.36" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36')
 
             def test_user_agent_with_firefox_125_is_blocked_only_on_speedy_net(self):
                 """
-                Asserts a user agent which contains "Firefox/125.0" gets a 403 Forbidden response on Speedy Net (as an anonymous user) and a 200 OK response on Speedy Match.
+                Asserts a user agent which contains "Firefox/125.0" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
 
             def test_user_agent_with_chrome_150_is_not_blocked(self):
                 """
-                Asserts a user agent which contains "Chrome/150.0.0.0 Safari/537.36" gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent which contains "Chrome/150.0.0.0 Safari/537.36" gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
                 """
                 self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36')
 
             def test_user_agent_with_firefox_150_is_not_blocked(self):
                 """
-                Asserts a user agent which contains "Firefox/150.0" gets a 200 OK response on both sites (on Speedy Net as an anonymous user).
+                Asserts a user agent which contains "Firefox/150.0" gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
                 """
                 self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0')
 
