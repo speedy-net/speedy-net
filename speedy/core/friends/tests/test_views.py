@@ -33,6 +33,30 @@ if (django_settings.TESTS):
             Tests access to the user friend-list page, run only once (in English) since it is language-independent.
             """
 
+            def _assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(self, user_agent):
+                """
+                Asserts the current user (anonymous or logged in) gets a 403 Forbidden response on Speedy Net, and on Speedy Match a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
+
+                :param user_agent: The user agent of the request.
+                :type user_agent: str
+                """
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
+                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
+
+            def _assert_crawler_user_agent_responses_when_not_blocked(self, user_agent):
+                """
+                Asserts the current user (anonymous or logged in) gets a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
+
+                :param user_agent: The user agent of the request.
+                :type user_agent: str
+                """
+                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second=200)
+                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
+                self.assertEqual(first=r.status_code, second=404)
+
             def set_up(self):
                 """
                 Create two active users, log in as the first user, and build the friends list page URLs of both users and of a nonexistent user (which returns 404).
@@ -54,16 +78,10 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
-                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
+                self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 200}[self.site.id])
-                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
+                self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
 
             def run_test_user_agent_without_slash_is_not_blocked(self, user_agent):
                 """
@@ -74,16 +92,10 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.logout()
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second=200)
-                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second=404)
+                self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
-                r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second=200)
-                r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
-                self.assertEqual(first=r.status_code, second=404)
+                self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
 
             @only_on_speedy_net
             def test_visitor_can_open_the_page(self):
