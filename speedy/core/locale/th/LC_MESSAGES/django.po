@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 08:42+0200\n"
+"POT-Creation-Date: 2026-12-02 03:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2614,11 +2614,11 @@ msgstr "เครื่องหมายอ่านแล้ว"
 msgid "read marks"
 msgstr "เครื่องหมายอ่านแล้ว"
 
-#: .\settings\base.py:231
+#: .\settings\base.py:232
 msgid "English"
 msgstr "ภาษาอังกฤษ"
 
-#: .\settings\base.py:232
+#: .\settings\base.py:233
 msgid "Hebrew"
 msgstr "ภาษาฮีบรู"
 
