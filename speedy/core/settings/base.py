@@ -41,6 +41,7 @@ DISALLOWED_USER_AGENTS = [
     re.compile(pattern=r'Edg/114\.0\.1823\.43'),
     re.compile(pattern=r'Amzn-SearchBot'),
     re.compile(pattern=r'OAI-SearchBot'),
+    re.compile(pattern=r'paloaltonetworks\.com'),
     re.compile(pattern=r'Chrome/[0-9]{1,2}\.'),
     re.compile(pattern=r'Firefox/[0-9]{1,2}\.'),
 ]
