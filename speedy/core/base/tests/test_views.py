@@ -33,6 +33,13 @@ if (django_settings.TESTS):
             r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:90.0) Gecko/20100101 Firefox/90.0')
             self.assertEqual(first=r.status_code, second=403)
 
+        def test_visitor_with_palo_alto_networks_user_agent_is_denied(self):
+            """
+            Asserts a visitor with a user agent of the Palo Alto Networks scanner gets a 403 Forbidden response on all sites.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Hello from Palo Alto Networks, find out more about our scans in https://docs-cortex.paloaltonetworks.com/r/1/Cortex-Xpanse/Scanning-activity')
+            self.assertEqual(first=r.status_code, second=403)
+
         def test_visitor_with_chrome_125_user_agent_is_denied_only_on_speedy_net(self):
             """
             Asserts a visitor with a user agent of Chrome version 125 gets a 403 Forbidden response on Speedy Net and a 200 OK response on other sites.
