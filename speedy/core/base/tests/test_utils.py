@@ -269,7 +269,7 @@ if (django_settings.TESTS):
             Tests that is_animated() returns False for a single-frame static image.
             """
             image = Image.new(mode='RGB', size=(2, 2), color=(255, 0, 0))
-            self.assertEqual(first=is_animated(image=image), second=False)
+            self.assertIs(expr1=is_animated(image=image), expr2=False)
 
         def test_animated_gif_is_animated(self):
             """
@@ -280,7 +280,7 @@ if (django_settings.TESTS):
             frames[0].save(buffer, format='GIF', save_all=True, append_images=frames[1:])
             buffer.seek(0)
             image = Image.open(fp=buffer)
-            self.assertEqual(first=is_animated(image=image), second=True)
+            self.assertIs(expr1=is_animated(image=image), expr2=True)
 
 
     class IsTransparentOnlyEnglishTestCase(SiteTestCase):
@@ -293,14 +293,14 @@ if (django_settings.TESTS):
             Tests that is_transparent() returns False for an RGB image, which has no alpha channel.
             """
             image = Image.new(mode='RGB', size=(2, 2), color=(255, 0, 0))
-            self.assertEqual(first=is_transparent(image=image), second=False)
+            self.assertIs(expr1=is_transparent(image=image), expr2=False)
 
         def test_fully_opaque_rgba_image_is_not_transparent(self):
             """
             Tests that is_transparent() returns False for a fully opaque RGBA image.
             """
             image = Image.new(mode='RGBA', size=(2, 2), color=(255, 0, 0, 255))
-            self.assertEqual(first=is_transparent(image=image), second=False)
+            self.assertIs(expr1=is_transparent(image=image), expr2=False)
 
         def test_partially_transparent_rgba_image_is_transparent(self):
             """
@@ -308,14 +308,14 @@ if (django_settings.TESTS):
             """
             image = Image.new(mode='RGBA', size=(2, 2), color=(255, 0, 0, 255))
             image.putpixel(xy=(0, 0), value=(255, 0, 0, 0))
-            self.assertEqual(first=is_transparent(image=image), second=True)
+            self.assertIs(expr1=is_transparent(image=image), expr2=True)
 
         def test_fully_opaque_la_image_is_not_transparent(self):
             """
             Tests that is_transparent() returns False for a fully opaque LA (grayscale with alpha) image.
             """
             image = Image.new(mode='LA', size=(2, 2), color=(100, 255))
-            self.assertEqual(first=is_transparent(image=image), second=False)
+            self.assertIs(expr1=is_transparent(image=image), expr2=False)
 
         def test_partially_transparent_la_image_is_transparent(self):
             """
@@ -323,7 +323,7 @@ if (django_settings.TESTS):
             """
             image = Image.new(mode='LA', size=(2, 2), color=(100, 255))
             image.putpixel(xy=(0, 0), value=(100, 0))
-            self.assertEqual(first=is_transparent(image=image), second=True)
+            self.assertIs(expr1=is_transparent(image=image), expr2=True)
 
         def test_palette_image_with_transparency_info_is_transparent(self):
             """
@@ -331,14 +331,14 @@ if (django_settings.TESTS):
             """
             image = Image.new(mode='P', size=(2, 2))
             image.info['transparency'] = 0
-            self.assertEqual(first=is_transparent(image=image), second=True)
+            self.assertIs(expr1=is_transparent(image=image), expr2=True)
 
         def test_palette_image_without_transparency_info_is_not_transparent(self):
             """
             Tests that is_transparent() returns False for a palette ('P' mode) image that defines no transparency info.
             """
             image = Image.new(mode='P', size=(2, 2))
-            self.assertEqual(first=is_transparent(image=image), second=False)
+            self.assertIs(expr1=is_transparent(image=image), expr2=False)
 
 
     class LooksLikeOneColorOnlyEnglishTestCase(SiteTestCase):
@@ -358,7 +358,7 @@ if (django_settings.TESTS):
             Tests that looks_like_one_color() returns True for an image made of a single uniform color.
             """
             image = Image.new(mode='RGB', size=(10, 10), color=(100, 150, 200))
-            self.assertEqual(first=looks_like_one_color(image=image, _user=self._user), second=True)
+            self.assertIs(expr1=looks_like_one_color(image=image, _user=self._user), expr2=True)
 
         def test_image_with_two_very_different_colors_does_not_look_like_one_color(self):
             """
@@ -368,7 +368,7 @@ if (django_settings.TESTS):
             for x in range(6):
                 for y in range(10):
                     image.putpixel(xy=(x, y), value=(255, 255, 255))
-            self.assertEqual(first=looks_like_one_color(image=image, _user=self._user), second=False)
+            self.assertIs(expr1=looks_like_one_color(image=image, _user=self._user), expr2=False)
 
         def test_image_with_slightly_different_shades_looks_like_one_color(self):
             """
@@ -376,14 +376,14 @@ if (django_settings.TESTS):
             """
             image = Image.new(mode='RGB', size=(10, 10), color=(100, 100, 100))
             image.putpixel(xy=(0, 0), value=(105, 100, 100))
-            self.assertEqual(first=looks_like_one_color(image=image, _user=self._user), second=True)
+            self.assertIs(expr1=looks_like_one_color(image=image, _user=self._user), expr2=True)
 
         def test_rgba_image_is_converted_to_rgb_before_checking(self):
             """
             Tests that looks_like_one_color() converts an RGBA image to RGB before checking and still returns True for a uniform color.
             """
             image = Image.new(mode='RGBA', size=(10, 10), color=(100, 150, 200, 255))
-            self.assertEqual(first=looks_like_one_color(image=image, _user=self._user), second=True)
+            self.assertIs(expr1=looks_like_one_color(image=image, _user=self._user), expr2=True)
 
 
     if (django_settings.LOGIN_ENABLED):

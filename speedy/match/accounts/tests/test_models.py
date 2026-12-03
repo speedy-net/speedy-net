@@ -579,8 +579,8 @@ if (django_settings.TESTS):
                             valid_values_to_save.append(value_to_test)
                             all_ranks_are_valid = all(value in SpeedyMatchSiteProfile.RANK_VALID_VALUES for value in item)
                             max_rank_is_valid = (max(item) == 5)
-                            self.assertEqual(first=all_ranks_are_valid, second=all(validators.rank_is_valid(rank=value) for value in item))
-                            self.assertEqual(first=max_rank_is_valid, second=(max(item) == SpeedyMatchSiteProfile.RANK_5))
+                            self.assertIs(expr1=all_ranks_are_valid, expr2=all(validators.rank_is_valid(rank=value) for value in item))
+                            self.assertIs(expr1=max_rank_is_valid, expr2=(max(item) == SpeedyMatchSiteProfile.RANK_5))
                             if (all_ranks_are_valid):
                                 if (max_rank_is_valid):
                                     valid_values.append(value_to_test)
@@ -618,7 +618,7 @@ if (django_settings.TESTS):
                     can_save_user_and_profile = (value_to_test in valid_values_to_save)
                     value_is_valid = (value_to_test in valid_values)
                     value_is_invalid = (value_to_test in invalid_values)
-                    self.assertEqual(first=value_is_valid, second=(not (value_is_invalid)))
+                    self.assertIs(expr1=value_is_valid, expr2=(not (value_is_invalid)))
                     can_assign_value_set.add(can_assign_value)
                     if (field_name in ['profile_picture']):
                         user.photo = None
@@ -634,7 +634,7 @@ if (django_settings.TESTS):
                                 user.photo = value_to_assign
                             self.assertEqual(first=str(cm.exception), second='Cannot assign "{0}{1}{0}": "User.photo" must be a "Image" instance.'.format("'" if (isinstance(value_to_assign, str)) else '', value_to_assign))
                             user.save_user_and_profile()
-                            self.assertEqual(first=user.photo, second=None)
+                            self.assertIsNone(obj=user.photo)
                             self.assertNotEqual(first=user.photo, second=value_to_assign)
                         else:
                             raise Exception("Unexpected: can_assign_value={}, value_to_test={}".format(can_assign_value, value_to_test))
@@ -918,31 +918,31 @@ if (django_settings.TESTS):
                 user.save_user_and_profile()
                 self.assertSetEqual(set1=set(user.speedy_match_profile.active_languages), set2={'en', 'fr', 'he'})
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=3)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
                 if (self.language_code in {'en', 'fr', 'he'}):
-                    self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 else:
-                    self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                    self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                     active_languages = {'en', 'fr', 'he'} | {self.language_code}
                     user.speedy_match_profile._set_active_languages(languages=active_languages)
                     user.save_user_and_profile()
                     self.assertSetEqual(set1=set(user.speedy_match_profile.active_languages), set2=active_languages)
                     self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=4)
-                    self.assertEqual(first=user.is_active, second=True)
-                    self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                    self.assertIs(expr1=user.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                     user.speedy_match_profile._set_active_languages(languages=['en', 'fr', 'he'])
                     user.save_user_and_profile()
                     self.assertSetEqual(set1=set(user.speedy_match_profile.active_languages), set2={'en', 'fr', 'he'})
                     self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=3)
-                    self.assertEqual(first=user.is_active, second=True)
-                    self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                    self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                    self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                    self.assertIs(expr1=user.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                    self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
 
             def test_set_active_languages_3(self):
                 """
@@ -950,18 +950,18 @@ if (django_settings.TESTS):
                 """
                 # Check that @cached_property user.speedy_match_profile.is_active and user.speedy_match_profile.is_active_and_valid are changed after calling user.speedy_match_profile._set_active_languages().
                 user = self.get_active_user_jennifer()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 user.speedy_match_profile._set_active_languages(languages=[])
                 user.save_user_and_profile()
                 self.assertSetEqual(set1=set(user.speedy_match_profile.active_languages), set2=set())
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=0)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
 
             def test_set_active_languages_with_duplicates(self):
                 """
@@ -1017,17 +1017,17 @@ if (django_settings.TESTS):
                 Tests that calling activate() directly on the Speedy Match profile raises a NotImplementedError, leaving the profile's active state unchanged.
                 """
                 user = self.get_default_user_doron()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 with self.assertRaises(NotImplementedError) as cm:
                     user.speedy_match_profile.activate()
                 self.assertEqual(first=str(cm.exception), second="activate is not implemented in this user's profile model class.")
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
 
             def test_call_deactivate_and_activate_directly_and_assert_no_exception(self):
                 """
@@ -1035,75 +1035,75 @@ if (django_settings.TESTS):
                 """
                 # Check that @cached_property user.speedy_match_profile.is_active and user.speedy_match_profile.is_active_and_valid are changed after calling user.speedy_match_profile.deactivate() and user.speedy_match_profile.validate_profile_and_activate().
                 user = self.get_active_user_jennifer()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 user.speedy_match_profile.deactivate()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 # user.speedy_match_profile.validate_profile_and_activate(commit=False) doesn't change anything.
                 step, error_messages = user.speedy_match_profile.validate_profile_and_activate(commit=False)
                 self.assert_step_and_error_messages_ok(step=step, error_messages=error_messages)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 step, error_messages = user.speedy_match_profile.validate_profile_and_activate()
                 self.assert_step_and_error_messages_ok(step=step, error_messages=error_messages)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
 
             def test_call_deactivate_race_condition_profile_should_not_become_active_with_not_allowed_to_use_speedy_match(self):
                 """
                 Tests that saving a stale in-memory profile after it was deactivated/flagged by another instance raises a ConcurrencyError, preventing the race condition from reactivating it.
                 """
                 user = self.get_active_user_jennifer()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
                 self.assertIs(expr1=(user.speedy_match_profile.not_allowed_to_use_speedy_match is False), expr2=True)
                 user_instance_2 = User.objects.get(pk=user.pk)
                 user_instance_2.speedy_match_profile.deactivate()
-                self.assertEqual(first=user_instance_2.is_active, second=True)
-                self.assertEqual(first=user_instance_2.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.is_active, expr2=True)
+                self.assertIs(expr1=user_instance_2.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user_instance_2.speedy_match_profile.not_allowed_to_use_speedy_match is False), expr2=True)
                 # Race condition: profile should not become active.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user.speedy_match_profile.not_allowed_to_use_speedy_match is False), expr2=True)
                 user_instance_2.speedy_match_profile.not_allowed_to_use_speedy_match = True
                 user_instance_2.speedy_match_profile.save()
-                self.assertEqual(first=user_instance_2.is_active, second=True)
-                self.assertEqual(first=user_instance_2.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.is_active, expr2=True)
+                self.assertIs(expr1=user_instance_2.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user_instance_2.speedy_match_profile.not_allowed_to_use_speedy_match is True), expr2=True)
                 # Race condition: not_allowed_to_use_speedy_match should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user.speedy_match_profile.not_allowed_to_use_speedy_match is True), expr2=True)
                 user_instance_2.speedy_match_profile.not_allowed_to_use_speedy_match = False
                 user_instance_2.speedy_match_profile.save()
-                self.assertEqual(first=user_instance_2.is_active, second=True)
-                self.assertEqual(first=user_instance_2.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.is_active, expr2=True)
+                self.assertIs(expr1=user_instance_2.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user_instance_2.speedy_match_profile.not_allowed_to_use_speedy_match is False), expr2=True)
                 # Race condition: not_allowed_to_use_speedy_match should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                 self.assertIs(expr1=(user.speedy_match_profile.not_allowed_to_use_speedy_match is False), expr2=True)
 
             def test_call_speedy_net_deactivate_and_activate_directly_and_assert_no_exception(self):
@@ -1112,35 +1112,35 @@ if (django_settings.TESTS):
                 """
                 # Check that @cached_property user.speedy_match_profile.is_active and user.speedy_match_profile.is_active_and_valid are changed after calling user.speedy_net_profile.deactivate() and user.speedy_net_profile.activate().
                 user = self.get_active_user_jennifer()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 user.speedy_net_profile.deactivate()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 user.speedy_net_profile.activate()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
 
             def test_call_call_after_verify_email_address_directly_and_assert_no_exception(self):
                 """
                 Tests that calling call_after_verify_email_address() directly on the Speedy Match profile doesn't raise or change its (still invalid) active state.
                 """
                 user = self.get_default_user_doron()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 user.speedy_match_profile.call_after_verify_email_address()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
 
             def test_call_get_name_directly_and_assert_no_exception(self):
                 """
@@ -1191,11 +1191,11 @@ if (django_settings.TESTS):
                 Tests that a DefaultUserFactory user has no confirmed email and an inactive, empty-active-languages Speedy Match profile.
                 """
                 user = DefaultUserFactory()
-                self.assertEqual(first=user.has_confirmed_email, second=False)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=0)
 
             def test_deleting_email_addresses_deactivates_user(self):
@@ -1204,11 +1204,11 @@ if (django_settings.TESTS):
                 """
                 # Check that @cached_property user.speedy_match_profile.is_active and user.speedy_match_profile.is_active_and_valid are changed after calling user_email_address.delete().
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.has_confirmed_email, second=True)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=1)
                 self.assertEqual(first=len(user.email_addresses.all()), second=1)
                 self.assertEqual(first=len(user.email_addresses.filter(is_confirmed=True)), second=1)
@@ -1216,11 +1216,11 @@ if (django_settings.TESTS):
                     user_email_address.delete()
                 self.assertEqual(first=len(user.email_addresses.all()), second=0)
                 self.assertEqual(first=len(user.email_addresses.filter(is_confirmed=True)), second=0)
-                self.assertEqual(first=user.has_confirmed_email, second=False)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=0)
 
             def test_unconfirming_email_addresses_deactivates_user(self):
@@ -1230,11 +1230,11 @@ if (django_settings.TESTS):
                 # Check that @cached_property user.speedy_match_profile.is_active and user.speedy_match_profile.is_active_and_valid are changed after changing email.is_confirmed to False.
                 # After changing email.is_confirmed to True, user.speedy_match_profile.is_active doesn't change to True automatically. The user has to activate himself.
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.has_confirmed_email, second=True)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=1)
                 self.assertEqual(first=len(user.email_addresses.all()), second=1)
                 self.assertEqual(first=len(user.email_addresses.filter(is_confirmed=True)), second=1)
@@ -1243,22 +1243,22 @@ if (django_settings.TESTS):
                 email.save()
                 self.assertEqual(first=len(user.email_addresses.all()), second=1)
                 self.assertEqual(first=len(user.email_addresses.filter(is_confirmed=True)), second=0)
-                self.assertEqual(first=user.has_confirmed_email, second=False)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=False)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=0)
                 email = user.email_addresses.filter(is_confirmed=False).first()
                 email.is_confirmed = True
                 email.save()
                 self.assertEqual(first=len(user.email_addresses.all()), second=1)
                 self.assertEqual(first=len(user.email_addresses.filter(is_confirmed=True)), second=1)
-                self.assertEqual(first=user.has_confirmed_email, second=True)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=False)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=False)
                 self.assertEqual(first=len(user.speedy_match_profile.active_languages), second=0)
 
             def test_validate_profile_and_activate_raises_an_exception_on_profile_picture(self):
@@ -1816,8 +1816,8 @@ if (django_settings.TESTS):
                         expected_rank_is_5 = (120 <= height <= 220)
                     else:
                         expected_rank_is_5 = (85 <= height <= 320)
-                    self.assertEqual(first=expected_rank_is_5, second=(height in expected_rank_5_values))
-                    self.assertEqual(first=not (expected_rank_is_5), second=(height in expected_rank_0_values))
+                    self.assertIs(expr1=expected_rank_is_5, expr2=(height in expected_rank_5_values))
+                    self.assertIs(expr1=not (expected_rank_is_5), expr2=(height in expected_rank_0_values))
                     if (expected_rank_is_5):
                         expected_rank = 5
                     else:

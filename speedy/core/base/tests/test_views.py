@@ -124,6 +124,7 @@ if (django_settings.TESTS):
             r = self.client.get(path=self.page_url + '?utm_source=test')
             self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
+
     class StaticBaseViewTestCaseMixin(DisallowedUserAgentsTestCaseMixin, TestCaseMixin):
         """
         A mixin for test cases of views which redirect non-canonical paths to the canonical path.

@@ -77,46 +77,46 @@ if (django_settings.TESTS):
                 Verify calling activate() directly on the Speedy Net profile activates the user.
                 """
                 user = self.get_inactive_user_jennifer()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                 user.speedy_net_profile.activate()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
 
             def test_call_deactivate_directly_and_assert_no_exception(self):
                 """
                 Verify calling deactivate() directly on the Speedy Net profile deactivates the user.
                 """
                 user = self.get_default_user_doron()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
                 user.speedy_net_profile.deactivate()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
 
             def test_call_call_after_verify_email_address_directly_and_assert_no_exception(self):
                 """
                 Verify calling call_after_verify_email_address() directly is a no-op on Speedy Net.
                 """
                 user = self.get_inactive_user_jennifer()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                 user.speedy_net_profile.call_after_verify_email_address()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
 
             def test_call_validate_profile_and_activate_directly_and_assert_exception(self):
                 """
                 Verify calling validate_profile_and_activate() directly raises NotImplementedError on Speedy Net.
                 """
                 user = self.get_inactive_user_jennifer()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                 with self.assertRaises(NotImplementedError) as cm:
                     user.speedy_net_profile.validate_profile_and_activate()
                 self.assertEqual(first=str(cm.exception), second="validate_profile_and_activate is not implemented in this user's profile model class.")
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
 
             def test_call_get_name_directly_and_assert_no_exception(self):
                 """

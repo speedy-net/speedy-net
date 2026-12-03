@@ -81,43 +81,43 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     if (random_choice == 1):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assert_me_url_redirects_to_user_profile_url(user=user)
                     elif (random_choice == 2):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assert_me_url_redirects_to_welcome_url()
                     elif (random_choice == 3):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assert_me_url_redirects_to_welcome_url()
                     else:
                         raise NotImplementedError("Invalid random choice.")
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     if (random_choice == 1):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
                         self.assert_me_url_redirects_to_user_profile_url(user=user)
                     elif (random_choice == 2):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assert_me_url_redirects_to_registration_step_2_url()
                     elif (random_choice == 3):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assert_me_url_redirects_to_welcome_url()
                     else:
                         raise NotImplementedError("Invalid random choice.")
@@ -2851,43 +2851,43 @@ if (django_settings.TESTS):
                 """
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     if (self.random_choice == 1):
-                        self.assertEqual(first=self.user.is_active, second=True)
-                        self.assertEqual(first=self.user.profile.is_active, second=True)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=self.user.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/{}/'.format(self.user.slug), status_code=302, target_status_code=200, fetch_redirect_response=False)
                     elif (self.random_choice == 2):
-                        self.assertEqual(first=self.user.is_active, second=False)
-                        self.assertEqual(first=self.user.profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=self.user.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/welcome/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                     elif (self.random_choice == 3):
-                        self.assertEqual(first=self.user.is_active, second=False)
-                        self.assertEqual(first=self.user.profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=self.user.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/welcome/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                     else:
                         raise NotImplementedError("Invalid random choice.")
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     if (self.random_choice == 1):
-                        self.assertEqual(first=self.user.is_active, second=True)
-                        self.assertEqual(first=self.user.profile.is_active, second=True)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=True)
+                        self.assertIs(expr1=self.user.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=True)
                         self.assertRedirects(response=r, expected_url='/matches/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                     elif (self.random_choice == 2):
-                        self.assertEqual(first=self.user.is_active, second=True)
-                        self.assertEqual(first=self.user.profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=self.user.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/registration-step-2/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                     elif (self.random_choice == 3):
-                        self.assertEqual(first=self.user.is_active, second=False)
-                        self.assertEqual(first=self.user.profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=self.user.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/welcome/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                     else:
                         raise NotImplementedError("Invalid random choice.")
@@ -4349,10 +4349,10 @@ if (django_settings.TESTS):
                 r = self.client.post(path=self.page_url)
                 self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=302)
                 user = User.objects.get(pk=self.user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=speedy_match_profile_is_active)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=speedy_match_profile_is_active)
 
             def test_visitor_has_no_access(self):
                 """
@@ -4376,8 +4376,8 @@ if (django_settings.TESTS):
                 self.client.logout()
                 user_2 = ActiveUserFactory()
                 self.client.login(username=user_2.slug, password=tests_settings.USER_PASSWORD)
-                self.assertEqual(first=user_2.is_active, second=True)
-                self.assertEqual(first=user_2.profile.is_active, second=True)
+                self.assertIs(expr1=user_2.is_active, expr2=True)
+                self.assertIs(expr1=user_2.profile.is_active, expr2=True)
                 r = self.client.get(path=self.page_url)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=302)
@@ -4432,8 +4432,8 @@ if (django_settings.TESTS):
                 super().set_up()
                 self.user = InactiveUserFactory()
                 self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assertEqual(first=self.user.is_active, second={django_settings.SPEEDY_NET_SITE_ID: False, django_settings.SPEEDY_MATCH_SITE_ID: True}[self.site.id])
-                self.assertEqual(first=self.user.profile.is_active, second=False)
+                self.assertIs(expr1=self.user.is_active, expr2={django_settings.SPEEDY_NET_SITE_ID: False, django_settings.SPEEDY_MATCH_SITE_ID: True}[self.site.id])
+                self.assertIs(expr1=self.user.profile.is_active, expr2=False)
                 self.assert_models_count(
                     entity_count=1,
                     user_count=1,
@@ -4472,8 +4472,8 @@ if (django_settings.TESTS):
                 super().set_up()
                 self.user = SpeedyNetInactiveUserFactory()
                 self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assertEqual(first=self.user.is_active, second=False)
-                self.assertEqual(first=self.user.profile.is_active, second=False)
+                self.assertIs(expr1=self.user.is_active, expr2=False)
+                self.assertIs(expr1=self.user.profile.is_active, expr2=False)
                 self.assert_models_count(
                     entity_count=1,
                     user_count=1,
@@ -4541,23 +4541,23 @@ if (django_settings.TESTS):
                 """
                 Asserts a user can deactivate his account by submitting his correct password.
                 """
-                self.assertEqual(first=self.user.is_active, second=True)
-                self.assertEqual(first=self.user.profile.is_active, second=True)
+                self.assertIs(expr1=self.user.is_active, expr2=True)
+                self.assertIs(expr1=self.user.profile.is_active, expr2=True)
                 data = {
                     'password': tests_settings.USER_PASSWORD,
                 }
                 r = self.client.post(path=self.page_url, data=data)
                 self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=302)
                 user = User.objects.get(pk=self.user.pk)
-                self.assertEqual(first=user.is_active, second={django_settings.SPEEDY_NET_SITE_ID: False, django_settings.SPEEDY_MATCH_SITE_ID: True}[self.site.id])
-                self.assertEqual(first=user.profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2={django_settings.SPEEDY_NET_SITE_ID: False, django_settings.SPEEDY_MATCH_SITE_ID: True}[self.site.id])
+                self.assertIs(expr1=user.profile.is_active, expr2=False)
 
             def test_user_cannot_deactivate_his_account_using_incorrect_password(self):
                 """
                 Asserts deactivation fails with the invalid password error, and the account stays active, when the password is incorrect.
                 """
-                self.assertEqual(first=self.user.is_active, second=True)
-                self.assertEqual(first=self.user.profile.is_active, second=True)
+                self.assertIs(expr1=self.user.is_active, expr2=True)
+                self.assertIs(expr1=self.user.profile.is_active, expr2=True)
                 data = {
                     'password': 'wrong password!!',
                 }
@@ -4565,22 +4565,22 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._invalid_password_errors_dict())
                 user = User.objects.get(pk=self.user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
 
             def test_user_cannot_deactivate_his_account_without_password(self):
                 """
                 Asserts deactivation fails and reports the password as required when it's missing, and the account stays active.
                 """
-                self.assertEqual(first=self.user.is_active, second=True)
-                self.assertEqual(first=self.user.profile.is_active, second=True)
+                self.assertIs(expr1=self.user.is_active, expr2=True)
+                self.assertIs(expr1=self.user.profile.is_active, expr2=True)
                 data = {}
                 r = self.client.post(path=self.page_url, data=data)
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._password_is_required_errors_dict())
                 user = User.objects.get(pk=self.user.pk)
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
 
 
         class VerifyUserEmailAddressViewTestCaseMixin(SpeedyCoreAccountsModelsMixin, SpeedyCoreAccountsLanguageMixin, TestCaseMixin):
@@ -4637,20 +4637,20 @@ if (django_settings.TESTS):
                     raise NotImplementedError("Invalid user.")
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     if (random_choice == 1):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                     elif (random_choice == 2):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                     elif (random_choice == 3):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                     else:
                         raise NotImplementedError("Invalid random choice.")
                     self.assertRedirects(response=r, expected_url='/edit-profile/emails/', status_code=302, target_status_code=302)
@@ -4659,28 +4659,28 @@ if (django_settings.TESTS):
                     r = self.client.get(path='/edit-profile/credentials/')
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     if (random_choice == 1):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
                         self.assertRedirects(response=r, expected_url='/edit-profile/emails/', status_code=302, target_status_code=302)
                         r = self.client.get(path='/edit-profile/emails/')
                         self.assertRedirects(response=r, expected_url='/edit-profile/credentials/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                         r = self.client.get(path='/edit-profile/credentials/')
                     elif (random_choice == 2):
-                        self.assertEqual(first=user.is_active, second=True)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=True)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=True)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/matches/', status_code=302, target_status_code=302)
                         r = self.client.get(path='/matches/')
                         self.assertRedirects(response=r, expected_url='/registration-step-2/', status_code=302, target_status_code=200, fetch_redirect_response=False)
                         r = self.client.get(path='/registration-step-2/')
                     elif (random_choice == 3):
-                        self.assertEqual(first=user.is_active, second=False)
-                        self.assertEqual(first=user.profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
-                        self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                        self.assertIs(expr1=user.is_active, expr2=False)
+                        self.assertIs(expr1=user.profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
+                        self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
                         self.assertRedirects(response=r, expected_url='/edit-profile/emails/', status_code=302, target_status_code=302)
                         r = self.client.get(path='/edit-profile/emails/')
                         self.assertRedirects(response=r, expected_url='/edit-profile/credentials/', status_code=302, target_status_code=200, fetch_redirect_response=False)
@@ -6099,11 +6099,11 @@ if (django_settings.TESTS):
                 self.user.save()
                 self.user.save_user_and_profile()
                 self.assertIs(expr1=self.user.is_deleted, expr2=True)
-                self.assertIs(expr1=self.user.is_deleted_time is None, expr2=False)
-                self.assertEqual(first=self.user.is_active, second=False)
-                self.assertEqual(first=self.user.profile.is_active, second=False)
-                self.assertEqual(first=self.user.speedy_net_profile.is_active, second=False)
-                self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                self.assertIsNotNone(obj=self.user.is_deleted_time)
+                self.assertIs(expr1=self.user.is_active, expr2=False)
+                self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=False)
+                self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                 self.assert_models_count(
                     entity_count=1,
                     user_count=1,

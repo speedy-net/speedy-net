@@ -34,22 +34,22 @@ if (django_settings.TESTS):
                 self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
                 r = self.client.get(path='/')
                 if (self.random_choice == 1):
-                    self.assertEqual(first=self.user.is_active, second=True)
-                    self.assertEqual(first=self.user.profile.is_active, second=True)
-                    self.assertEqual(first=self.user.speedy_net_profile.is_active, second=True)
-                    self.assertEqual(first=self.user.speedy_match_profile.is_active, second=True)
+                    self.assertIs(expr1=self.user.is_active, expr2=True)
+                    self.assertIs(expr1=self.user.profile.is_active, expr2=True)
+                    self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=True)
+                    self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=True)
                     self.assertRedirects(response=r, expected_url='/matches/', status_code=302, target_status_code=200)
                 elif (self.random_choice == 2):
-                    self.assertEqual(first=self.user.is_active, second=True)
-                    self.assertEqual(first=self.user.profile.is_active, second=False)
-                    self.assertEqual(first=self.user.speedy_net_profile.is_active, second=True)
-                    self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                    self.assertIs(expr1=self.user.is_active, expr2=True)
+                    self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                    self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=True)
+                    self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                     self.assertRedirects(response=r, expected_url='/registration-step-2/', status_code=302, target_status_code=200)
                 elif (self.random_choice == 3):
-                    self.assertEqual(first=self.user.is_active, second=False)
-                    self.assertEqual(first=self.user.profile.is_active, second=False)
-                    self.assertEqual(first=self.user.speedy_net_profile.is_active, second=False)
-                    self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                    self.assertIs(expr1=self.user.is_active, expr2=False)
+                    self.assertIs(expr1=self.user.profile.is_active, expr2=False)
+                    self.assertIs(expr1=self.user.speedy_net_profile.is_active, expr2=False)
+                    self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                     self.assertRedirects(response=r, expected_url='/welcome/', status_code=302, target_status_code=200)
                 else:
                     raise NotImplementedError("Invalid random choice.")
@@ -170,7 +170,7 @@ if (django_settings.TESTS):
                 email = UserEmailAddressFactory(user=self.user, is_confirmed=True)
                 email.save()
                 email.make_primary()
-                self.assertEqual(first=self.user.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=self.user.speedy_match_profile.is_active, expr2=False)
                 self.assertEqual(first=self.user.speedy_match_profile.activation_step, second=2)
 
             def run_test_user_with_unmatchable_height_is_not_allowed_to_use_speedy_match(self, height):
@@ -190,8 +190,8 @@ if (django_settings.TESTS):
                 self.assertIn(member="not authorized", container=str(messages_list[0]))
                 user = User.objects.get(pk=self.user.pk)
                 self.assertEqual(first=user.speedy_match_profile.activation_step, second=9)
-                self.assertEqual(first=user.speedy_match_profile.not_allowed_to_use_speedy_match, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=False)
+                self.assertIs(expr1=user.speedy_match_profile.not_allowed_to_use_speedy_match, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
 
 
         @only_on_speedy_match
@@ -213,9 +213,9 @@ if (django_settings.TESTS):
                 self.assertIn(member="Welcome to", container=str(messages_list[0]))
                 user = User.objects.get(pk=self.user.pk)
                 self.assertEqual(first=user.speedy_match_profile.activation_step, second=10)
-                self.assertEqual(first=user.speedy_match_profile.not_allowed_to_use_speedy_match, second=False)
-                self.assertEqual(first=user.speedy_match_profile.is_active, second=True)
-                self.assertEqual(first=user.speedy_match_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=user.speedy_match_profile.not_allowed_to_use_speedy_match, expr2=False)
+                self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
+                self.assertIs(expr1=user.speedy_match_profile.is_active_and_valid, expr2=True)
 
             def test_user_with_unmatchable_height_is_not_allowed_to_use_speedy_match_1(self):
                 """

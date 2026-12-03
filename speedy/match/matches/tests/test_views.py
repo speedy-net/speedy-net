@@ -146,10 +146,10 @@ if (django_settings.TESTS):
                 self.assertEqual(first=site_profile.match_description, second="One two three four five six seven eight.")
                 self.assertEqual(first=site_profile.min_age_to_match, second=20)
                 self.assertEqual(first=site_profile.max_age_to_match, second=80)
-                self.assertEqual(first=site_profile.not_allowed_to_use_speedy_match, second=False)
+                self.assertIs(expr1=site_profile.not_allowed_to_use_speedy_match, expr2=False)
                 self.assertEqual(first=site_profile.activation_step, second=10)
-                self.assertEqual(first=site_profile.is_active, second=True)
-                self.assertEqual(first=site_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=site_profile.is_active, expr2=True)
+                self.assertIs(expr1=site_profile.is_active_and_valid, expr2=True)
 
             def test_user_cannot_save_invalid_match_settings(self):
                 """
@@ -214,10 +214,10 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.diet, second=User.DIET_VEGAN)
                 self.assertEqual(first=user.smoking_status, second=User.SMOKING_STATUS_NOT_SMOKING)
                 self.assertEqual(first=user.relationship_status, second=User.RELATIONSHIP_STATUS_SINGLE)
-                self.assertEqual(first=site_profile.not_allowed_to_use_speedy_match, second=False)
+                self.assertIs(expr1=site_profile.not_allowed_to_use_speedy_match, expr2=False)
                 self.assertEqual(first=site_profile.activation_step, second=10)
-                self.assertEqual(first=site_profile.is_active, second=True)
-                self.assertEqual(first=site_profile.is_active_and_valid, second=True)
+                self.assertIs(expr1=site_profile.is_active, expr2=True)
+                self.assertIs(expr1=site_profile.is_active_and_valid, expr2=True)
 
             def test_user_with_unmatchable_height_is_not_allowed_to_use_speedy_match(self):
                 """
@@ -240,9 +240,9 @@ if (django_settings.TESTS):
                 self.assertEqual(first=str(messages_list[0]), second="Your match settings were saved.")
                 site_profile = SpeedyMatchSiteProfile.objects.get(pk=self.user.speedy_match_profile.pk)
                 user = User.objects.get(pk=self.user.pk)
-                self.assertEqual(first=site_profile.not_allowed_to_use_speedy_match, second=True)
+                self.assertIs(expr1=site_profile.not_allowed_to_use_speedy_match, expr2=True)
                 self.assertEqual(first=site_profile.activation_step, second=9)
-                self.assertEqual(first=site_profile.is_active, second=False)
+                self.assertIs(expr1=site_profile.is_active, expr2=False)
 
 
         @only_on_speedy_match

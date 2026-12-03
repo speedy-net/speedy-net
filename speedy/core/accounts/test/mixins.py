@@ -56,10 +56,10 @@ if (django_settings.TESTS):
             self.assertEqual(first=user.email_addresses.filter(is_confirmed=True).count(), second=user_confirmed_email_addresses_count)
             self.assertEqual(first=user.email_addresses.filter(is_confirmed=False).count(), second=user_unconfirmed_email_addresses_count)
             if (user_confirmed_email_addresses_count > 0):
-                self.assertEqual(first=user.has_confirmed_email, second=True)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=True)
                 self.assertEqual(first=user.email_addresses.filter(is_confirmed=True, is_primary=True).count(), second=user_primary_email_addresses_count)
             else:
-                self.assertEqual(first=user.has_confirmed_email, second=False)
+                self.assertIs(expr1=user.has_confirmed_email, expr2=False)
                 self.assertEqual(first=user.email_addresses.filter(is_confirmed=True, is_primary=True).count(), second=0)
 
         def assert_user_first_and_last_name_in_all_languages(self, user):
@@ -716,7 +716,7 @@ if (django_settings.TESTS):
             :return: The errors dict.
             :rtype: dict
             """
-            self.assertEqual(first=gender_is_valid, second=(value in User.GENDER_VALID_VALUES))
+            self.assertIs(expr1=gender_is_valid, expr2=(value in User.GENDER_VALID_VALUES))
             if (value is None):
                 str_value = ''
                 gender_error_messages = [self._this_field_cannot_be_null_error_message]
@@ -750,7 +750,7 @@ if (django_settings.TESTS):
                 errors_dict['password'] = [self._this_field_cannot_be_blank_error_message]
             else:
                 self.assertNotEqual(first=str_value, second='')
-            self.assertEqual(first=gender_is_valid, second=(gender_error_messages is None))
+            self.assertIs(expr1=gender_is_valid, expr2=(gender_error_messages is None))
             if (not (gender_is_valid)):
                 errors_dict['gender'] = gender_error_messages
             return errors_dict

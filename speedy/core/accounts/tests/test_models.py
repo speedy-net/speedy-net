@@ -2056,8 +2056,8 @@ if (django_settings.TESTS):
                 """
                 user = DefaultUserFactory()
                 user.speedy_net_profile.deactivate()
-                self.assertEqual(first=user.is_active, second=False)
-                self.assertEqual(first=user.speedy_net_profile.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
+                self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                 self.assertNotEqual(first=user.name, second=self._speedy_net_deleted_user_name)
                 self.assertNotEqual(first=user.name, second=self._speedy_match_deleted_user_name)
                 user._mark_as_deleted()
@@ -2078,15 +2078,15 @@ if (django_settings.TESTS):
                 Asserts that saving a stale in-memory user after its profile was deactivated concurrently raises a ConcurrencyError and the profile remains inactive.
                 """
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
                 user_instance_2 = User.objects.get(pk=user.pk)
                 user_instance_2.profile.deactivate()
-                self.assertEqual(first=user_instance_2.profile.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.profile.is_active, expr2=False)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertEqual(first=user_instance_2.is_active, second=False)
+                    self.assertIs(expr1=user_instance_2.is_active, expr2=False)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertEqual(first=user_instance_2.is_active, second=True)
+                    self.assertIs(expr1=user_instance_2.is_active, expr2=True)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
                 # Race condition: profile should not become active.
@@ -2094,11 +2094,11 @@ if (django_settings.TESTS):
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.profile.is_active, second=False)
+                self.assertIs(expr1=user.profile.is_active, expr2=False)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertEqual(first=user.is_active, second=False)
+                    self.assertIs(expr1=user.is_active, expr2=False)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertEqual(first=user.is_active, second=True)
+                    self.assertIs(expr1=user.is_active, expr2=True)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
 
@@ -2107,8 +2107,8 @@ if (django_settings.TESTS):
                 Asserts that deactivating a profile concurrently (while moderating out an unmoderated photo) raises a ConcurrencyError on the stale instance, and that the profile can later be properly reactivated (with a moderated profile picture where required).
                 """
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.is_active, second=True)
-                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     pass
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
@@ -2118,9 +2118,9 @@ if (django_settings.TESTS):
                     raise NotImplementedError("Unsupported SITE_ID.")
                 user_instance_2 = User.objects.get(pk=user.pk)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertIs(expr1=user_instance_2.photo is None, expr2=True)
+                    self.assertIsNone(obj=user_instance_2.photo)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertIs(expr1=user_instance_2.photo is None, expr2=False)
+                    self.assertIsNotNone(obj=user_instance_2.photo)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
                 if (not (user_instance_2.photo is None)):
@@ -2132,9 +2132,9 @@ if (django_settings.TESTS):
                 user_instance_2.photo = None
                 user_instance_2.profile.deactivate()
                 user_instance_2.save_user_and_profile()
-                self.assertEqual(first=user_instance_2.profile.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.profile.is_active, expr2=False)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertEqual(first=user_instance_2.is_active, second=False)
+                    self.assertIs(expr1=user_instance_2.is_active, expr2=False)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     self.assertEqual(first=user_instance_2.profile.activation_step, second=2)
                 else:
@@ -2144,9 +2144,9 @@ if (django_settings.TESTS):
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.profile.is_active, second=False)
+                self.assertIs(expr1=user.profile.is_active, expr2=False)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertEqual(first=user.is_active, second=False)
+                    self.assertIs(expr1=user.is_active, expr2=False)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     self.assertEqual(first=user.profile.activation_step, second=2)
                 else:
@@ -2154,7 +2154,7 @@ if (django_settings.TESTS):
                 # Reactivate.
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     user_instance_2.profile.activate()
-                    self.assertEqual(first=user_instance_2.is_active, second=True)
+                    self.assertIs(expr1=user_instance_2.is_active, expr2=True)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     image.visible_on_website = True
                     image.save()
@@ -2169,15 +2169,15 @@ if (django_settings.TESTS):
                     self.assert_step_and_error_messages_ok(step=step, error_messages=error_messages)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
-                self.assertEqual(first=user_instance_2.profile.is_active, second=True)
+                self.assertIs(expr1=user_instance_2.profile.is_active, expr2=True)
                 # Race condition: profile should not become inactive.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.profile.is_active, second=True)
+                self.assertIs(expr1=user.profile.is_active, expr2=True)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertEqual(first=user.is_active, second=True)
+                    self.assertIs(expr1=user.is_active, expr2=True)
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
                     self.assertEqual(first=user.profile.activation_step, second=len(SpeedyMatchSiteProfile.settings.SPEEDY_MATCH_SITE_PROFILE_FORM_FIELDS))
                     self.assertEqual(first=user.profile.activation_step, second=10)
@@ -2189,26 +2189,26 @@ if (django_settings.TESTS):
                 Asserts that saving a stale in-memory user after is_active was changed concurrently raises a ConcurrencyError and leaves is_active unchanged.
                 """
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
                 user_instance_2 = User.objects.get(pk=user.pk)
                 user_instance_2.is_active = False
                 user_instance_2.save()
-                self.assertEqual(first=user_instance_2.is_active, second=False)
+                self.assertIs(expr1=user_instance_2.is_active, expr2=False)
                 # Race condition: is_active should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_active, second=False)
+                self.assertIs(expr1=user.is_active, expr2=False)
                 user_instance_2.is_active = True
                 user_instance_2.save()
-                self.assertEqual(first=user_instance_2.is_active, second=True)
+                self.assertIs(expr1=user_instance_2.is_active, expr2=True)
                 # Race condition: is_active should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_active, second=True)
+                self.assertIs(expr1=user.is_active, expr2=True)
 
             def test_call_set_is_deleted_race_condition_user_model_should_not_change(self):
                 """
@@ -2216,30 +2216,30 @@ if (django_settings.TESTS):
                 """
                 user = ActiveUserFactory()
                 self.assertIs(expr1=user.is_deleted, expr2=False)
-                self.assertIs(expr1=user.is_deleted_time is None, expr2=True)
+                self.assertIsNone(obj=user.is_deleted_time)
                 user_instance_2 = User.objects.get(pk=user.pk)
                 user_instance_2._mark_as_deleted()
                 self.assertIs(expr1=user_instance_2.is_deleted, expr2=True)
-                self.assertIs(expr1=user_instance_2.is_deleted_time is None, expr2=False)
+                self.assertIsNotNone(obj=user_instance_2.is_deleted_time)
                 # Race condition: is_deleted should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
                 self.assertIs(expr1=user.is_deleted, expr2=True)
-                self.assertIs(expr1=user.is_deleted_time is None, expr2=False)
+                self.assertIsNotNone(obj=user.is_deleted_time)
                 user_instance_2.is_deleted = False
                 user_instance_2.is_deleted_time = None
                 user_instance_2.save()
                 self.assertIs(expr1=user_instance_2.is_deleted, expr2=False)
-                self.assertIs(expr1=user_instance_2.is_deleted_time is None, expr2=True)
+                self.assertIsNone(obj=user_instance_2.is_deleted_time)
                 # Race condition: is_deleted should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
                 self.assertIs(expr1=user.is_deleted, expr2=False)
-                self.assertIs(expr1=user.is_deleted_time is None, expr2=True)
+                self.assertIsNone(obj=user.is_deleted_time)
 
             def test_call_set_username_and_slug_race_condition_user_model_should_not_change_1(self):
                 """
@@ -2258,33 +2258,33 @@ if (django_settings.TESTS):
                 Asserts that saving a stale in-memory user after is_staff and is_superuser were changed concurrently raises a ConcurrencyError and leaves both fields unchanged.
                 """
                 user = ActiveUserFactory()
-                self.assertEqual(first=user.is_staff, second=False)
-                self.assertEqual(first=user.is_superuser, second=False)
+                self.assertIs(expr1=user.is_staff, expr2=False)
+                self.assertIs(expr1=user.is_superuser, expr2=False)
                 user_instance_2 = User.objects.get(pk=user.pk)
                 user_instance_2.is_staff = True
                 user_instance_2.is_superuser = True
                 user_instance_2.save()
-                self.assertEqual(first=user_instance_2.is_staff, second=True)
-                self.assertEqual(first=user_instance_2.is_superuser, second=True)
+                self.assertIs(expr1=user_instance_2.is_staff, expr2=True)
+                self.assertIs(expr1=user_instance_2.is_superuser, expr2=True)
                 # Race condition: is_staff and is_superuser should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_staff, second=True)
-                self.assertEqual(first=user.is_superuser, second=True)
+                self.assertIs(expr1=user.is_staff, expr2=True)
+                self.assertIs(expr1=user.is_superuser, expr2=True)
                 user_instance_2.is_staff = False
                 user_instance_2.is_superuser = False
                 user_instance_2.save()
-                self.assertEqual(first=user_instance_2.is_staff, second=False)
-                self.assertEqual(first=user_instance_2.is_superuser, second=False)
+                self.assertIs(expr1=user_instance_2.is_staff, expr2=False)
+                self.assertIs(expr1=user_instance_2.is_superuser, expr2=False)
                 # Race condition: is_staff and is_superuser should not change.
                 with self.assertRaises(ConcurrencyError) as cm:
                     user.save_user_and_profile()
                 self.assertEqual(first=str(cm.exception), second="Update did not affect any rows.")
                 user = User.objects.get(pk=user.pk)
-                self.assertEqual(first=user.is_staff, second=False)
-                self.assertEqual(first=user.is_superuser, second=False)
+                self.assertIs(expr1=user.is_staff, expr2=False)
+                self.assertIs(expr1=user.is_superuser, expr2=False)
 
             def test_call_set_password_race_condition_user_model_should_not_change(self):
                 """
@@ -3593,10 +3593,10 @@ if (django_settings.TESTS):
                 user_email_address_2.save()
                 user_email_address_1 = UserEmailAddress.objects.get(pk=user_email_address_1.pk)
                 user_email_address_2 = UserEmailAddress.objects.get(pk=user_email_address_2.pk)
-                self.assertEqual(first=user_email_address_1.is_confirmed, second=False)
-                self.assertEqual(first=user_email_address_1.is_primary, second=True)
-                self.assertEqual(first=user_email_address_2.is_confirmed, second=False)
-                self.assertEqual(first=user_email_address_2.is_primary, second=False)
+                self.assertIs(expr1=user_email_address_1.is_confirmed, expr2=False)
+                self.assertIs(expr1=user_email_address_1.is_primary, expr2=True)
+                self.assertIs(expr1=user_email_address_2.is_confirmed, expr2=False)
+                self.assertIs(expr1=user_email_address_2.is_primary, expr2=False)
                 user = User.objects.get(pk=user.pk)
                 self.assert_user_email_addresses_count(
                     user=user,
@@ -3608,10 +3608,10 @@ if (django_settings.TESTS):
                 user_email_address_2.verify()
                 user_email_address_1 = UserEmailAddress.objects.get(pk=user_email_address_1.pk)
                 user_email_address_2 = UserEmailAddress.objects.get(pk=user_email_address_2.pk)
-                self.assertEqual(first=user_email_address_1.is_confirmed, second=False)
-                self.assertEqual(first=user_email_address_1.is_primary, second=False)
-                self.assertEqual(first=user_email_address_2.is_confirmed, second=True)
-                self.assertEqual(first=user_email_address_2.is_primary, second=True)
+                self.assertIs(expr1=user_email_address_1.is_confirmed, expr2=False)
+                self.assertIs(expr1=user_email_address_1.is_primary, expr2=False)
+                self.assertIs(expr1=user_email_address_2.is_confirmed, expr2=True)
+                self.assertIs(expr1=user_email_address_2.is_primary, expr2=True)
                 user = User.objects.get(pk=user.pk)
                 self.assert_user_email_addresses_count(
                     user=user,
@@ -3639,10 +3639,10 @@ if (django_settings.TESTS):
                 user_email_address_2.save()
                 user_email_address_1 = UserEmailAddress.objects.get(pk=user_email_address_1.pk)
                 user_email_address_2 = UserEmailAddress.objects.get(pk=user_email_address_2.pk)
-                self.assertEqual(first=user_email_address_1.is_confirmed, second=True)
-                self.assertEqual(first=user_email_address_1.is_primary, second=True)
-                self.assertEqual(first=user_email_address_2.is_confirmed, second=False)
-                self.assertEqual(first=user_email_address_2.is_primary, second=False)
+                self.assertIs(expr1=user_email_address_1.is_confirmed, expr2=True)
+                self.assertIs(expr1=user_email_address_1.is_primary, expr2=True)
+                self.assertIs(expr1=user_email_address_2.is_confirmed, expr2=False)
+                self.assertIs(expr1=user_email_address_2.is_primary, expr2=False)
                 user = User.objects.get(pk=user.pk)
                 self.assert_user_email_addresses_count(
                     user=user,
@@ -3654,10 +3654,10 @@ if (django_settings.TESTS):
                 user_email_address_2.verify()
                 user_email_address_1 = UserEmailAddress.objects.get(pk=user_email_address_1.pk)
                 user_email_address_2 = UserEmailAddress.objects.get(pk=user_email_address_2.pk)
-                self.assertEqual(first=user_email_address_1.is_confirmed, second=True)
-                self.assertEqual(first=user_email_address_1.is_primary, second=True)
-                self.assertEqual(first=user_email_address_2.is_confirmed, second=True)
-                self.assertEqual(first=user_email_address_2.is_primary, second=False)
+                self.assertIs(expr1=user_email_address_1.is_confirmed, expr2=True)
+                self.assertIs(expr1=user_email_address_1.is_primary, expr2=True)
+                self.assertIs(expr1=user_email_address_2.is_confirmed, expr2=True)
+                self.assertIs(expr1=user_email_address_2.is_primary, expr2=False)
                 user = User.objects.get(pk=user.pk)
                 self.assert_user_email_addresses_count(
                     user=user,
