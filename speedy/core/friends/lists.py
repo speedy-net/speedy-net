@@ -106,3 +106,5 @@ class SiteFriendsList(object):
                 self._preloaded[friendship.pk] = friendship
         friendships = [self._preloaded[pk] for pk in ids if (pk in self._preloaded)]
         return [friendship for friendship in friendships if (friendship.from_user.profile.is_active)]
+
+
