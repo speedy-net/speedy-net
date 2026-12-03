@@ -8,8 +8,14 @@ if (django_settings.TESTS):
 
     from django.utils import translation
 
+    from speedy.core.base.test import tests_settings
     from speedy.core.base.test.mixins import TestCaseMixin
     from speedy.core.base.test.models import SiteTestCase
+    from speedy.core.base.test.decorators import only_on_sites_with_login
+    from speedy.core.accounts.test.mixins import SpeedyCoreAccountsModelsMixin
+
+    if (django_settings.LOGIN_ENABLED):
+        from speedy.core.accounts.test.user_factories import ActiveUserFactory, InactiveUserFactory, SpeedyNetInactiveUserFactory
 
 
     class DisallowedUserAgentsTestCaseMixin(TestCaseMixin):
@@ -67,6 +73,56 @@ if (django_settings.TESTS):
             """
             r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0')
             self.assertEqual(first=r.status_code, second=200)
+
+
+    class UserStaticBaseViewTestCaseMixin(SpeedyCoreAccountsModelsMixin, TestCaseMixin):
+        """
+        A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state).
+
+        Test cases using this mixin must also inherit from `StaticBaseViewTestCaseMixin`, which defines `self.page_url` and `self.template_name`.
+        """
+
+        def set_up(self):
+            """
+            Creates a user in a randomly chosen activation state (active, inactive, or Speedy Net-inactive), only on sites with login.
+            """
+            super().set_up()
+            if (django_settings.LOGIN_ENABLED):
+                self.random_choice = random.choice([1, 2, 3])
+                if (self.random_choice == 1):
+                    self.user = ActiveUserFactory()
+                elif (self.random_choice == 2):
+                    self.user = InactiveUserFactory()
+                elif (self.random_choice == 3):
+                    self.user = SpeedyNetInactiveUserFactory()
+                else:
+                    raise NotImplementedError("Invalid random choice.")
+                self.assert_models_count(
+                    entity_count=1,
+                    user_count=1,
+                    user_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                    confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                    unconfirmed_email_address_count=0,
+                )
+
+        @only_on_sites_with_login
+        def test_user_can_access_page(self):
+            """
+            Asserts a logged in user can access the page and that it uses the expected template.
+            """
+            self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+            r = self.client.get(path=self.page_url)
+            self.assertEqual(first=r.status_code, second=200)
+            self.assertTemplateUsed(response=r, template_name=self.template_name)
+
+        @only_on_sites_with_login
+        def test_user_non_canonical_path_redirects_permanently_to_canonical_path(self):
+            """
+            Tests that a logged in user requesting the page with an extra query string is redirected permanently (301) to the canonical page URL.
+            """
+            self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+            r = self.client.get(path=self.page_url + '?utm_source=test')
+            self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
 
     class StaticBaseViewTestCaseMixin(DisallowedUserAgentsTestCaseMixin, TestCaseMixin):
