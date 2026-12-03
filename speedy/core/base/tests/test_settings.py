@@ -37,8 +37,8 @@ if (django_settings.TESTS):
             """
             Tests that LOGIN_ENABLED equals whether the current site is in SITES_WITH_LOGIN, and matches the expected value for each of the four sites.
             """
-            self.assertEqual(first=django_settings.LOGIN_ENABLED, second=(django_settings.SITE_ID in django_settings.SITES_WITH_LOGIN))
-            self.assertEqual(first=django_settings.LOGIN_ENABLED, second={django_settings.SPEEDY_NET_SITE_ID: True, django_settings.SPEEDY_MATCH_SITE_ID: True, django_settings.SPEEDY_COMPOSER_SITE_ID: False, django_settings.SPEEDY_MAIL_SOFTWARE_SITE_ID: False}[self.site.id])
+            self.assertIs(expr1=django_settings.LOGIN_ENABLED, expr2=(django_settings.SITE_ID in django_settings.SITES_WITH_LOGIN))
+            self.assertIs(expr1=django_settings.LOGIN_ENABLED, expr2={django_settings.SPEEDY_NET_SITE_ID: True, django_settings.SPEEDY_MATCH_SITE_ID: True, django_settings.SPEEDY_COMPOSER_SITE_ID: False, django_settings.SPEEDY_MAIL_SOFTWARE_SITE_ID: False}[self.site.id])
 
         def test_languages(self):
             """
