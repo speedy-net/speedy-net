@@ -15,7 +15,7 @@ if (django_settings.TESTS):
     from speedy.core.accounts.test.mixins import SpeedyCoreAccountsModelsMixin
 
     if (django_settings.LOGIN_ENABLED):
-        from speedy.core.accounts.test.user_factories import ActiveUserFactory, InactiveUserFactory, SpeedyNetInactiveUserFactory
+        from speedy.core.accounts.test.user_factories import InactiveUserFactory, ActiveUserFactory, SpeedyNetInactiveUserFactory
 
 
     class DisallowedUserAgentsTestCaseMixin(TestCaseMixin):

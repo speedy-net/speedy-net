@@ -16,7 +16,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test.decorators import only_on_sites_with_login
         from speedy.core.contact_by_form.test.mixins import SpeedyCoreFeedbackModelsMixin, SpeedyCoreFeedbackLanguageMixin
 
-        from speedy.core.accounts.test.user_factories import InactiveUserFactory, SpeedyNetInactiveUserFactory, ActiveUserFactory
+        from speedy.core.accounts.test.user_factories import InactiveUserFactory, ActiveUserFactory, SpeedyNetInactiveUserFactory
         from speedy.core.uploads.test.factories import FileFactory
 
         from speedy.core.contact_by_form.models import Feedback

@@ -8,7 +8,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test.models import SiteTestCase
         from speedy.core.base.test.decorators import only_on_speedy_net
 
-        from speedy.core.accounts.test.user_factories import InactiveUserFactory, SpeedyNetInactiveUserFactory, ActiveUserFactory
+        from speedy.core.accounts.test.user_factories import InactiveUserFactory, ActiveUserFactory, SpeedyNetInactiveUserFactory
 
 
         @only_on_speedy_net

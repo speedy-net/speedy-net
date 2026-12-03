@@ -20,7 +20,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test.utils import get_django_settings_class_with_override_settings
 
         from speedy.core.uploads.test.factories import UserImageFactory
-        from speedy.core.accounts.test.user_factories import DefaultUserFactory, InactiveUserFactory, SpeedyNetInactiveUserFactory, ActiveUserFactory
+        from speedy.core.accounts.test.user_factories import DefaultUserFactory, InactiveUserFactory, ActiveUserFactory, SpeedyNetInactiveUserFactory
 
         from speedy.core.base.utils import to_attribute
         from speedy.match.accounts import utils, validators
