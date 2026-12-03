@@ -77,40 +77,40 @@ if (django_settings.TESTS):
 
     class UserStaticBaseViewTestCaseMixin(SpeedyCoreAccountsModelsMixin, TestCaseMixin):
         """
-        A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state).
+        A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state). The user is created and logged in by each test, and the tests are skipped on sites without login.
 
         Test cases using this mixin must also inherit from `StaticBaseViewTestCaseMixin`, which defines `self.page_url` and `self.template_name`.
         """
 
-        def set_up(self):
+        def _create_one_user_and_login(self):
             """
-            Creates a user in a randomly chosen activation state (active, inactive, or Speedy Net-inactive), only on sites with login.
+            Creates a user in a randomly chosen activation state (active, inactive, or Speedy Net-inactive), logs him in and asserts the database contains only this user. Must be called only on sites with login.
             """
-            super().set_up()
-            if (django_settings.LOGIN_ENABLED):
-                self.random_choice = random.choice([1, 2, 3])
-                if (self.random_choice == 1):
-                    self.user = ActiveUserFactory()
-                elif (self.random_choice == 2):
-                    self.user = InactiveUserFactory()
-                elif (self.random_choice == 3):
-                    self.user = SpeedyNetInactiveUserFactory()
-                else:
-                    raise NotImplementedError("Invalid random choice.")
-                self.assert_models_count(
-                    entity_count=1,
-                    user_count=1,
-                    user_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
-                    confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
-                    unconfirmed_email_address_count=0,
-                )
+            self.assertIs(expr1=django_settings.LOGIN_ENABLED, expr2=True, msg="This method is only for sites with login.")
+            self.random_choice = random.choice([1, 2, 3])
+            if (self.random_choice == 1):
+                self.user = ActiveUserFactory()
+            elif (self.random_choice == 2):
+                self.user = InactiveUserFactory()
+            elif (self.random_choice == 3):
+                self.user = SpeedyNetInactiveUserFactory()
+            else:
+                raise NotImplementedError("Invalid random choice.")
+            self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+            self.assert_models_count(
+                entity_count=1,
+                user_count=1,
+                user_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                unconfirmed_email_address_count=0,
+            )
 
         @only_on_sites_with_login
         def test_user_can_access_page(self):
             """
-            Asserts a logged in user can access the page and that it uses the expected template.
+            Creates a user and logs him in, and asserts he can access the page and that it uses the expected template.
             """
-            self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+            self._create_one_user_and_login()
             r = self.client.get(path=self.page_url)
             self.assertEqual(first=r.status_code, second=200)
             self.assertTemplateUsed(response=r, template_name=self.template_name)
@@ -118,9 +118,9 @@ if (django_settings.TESTS):
         @only_on_sites_with_login
         def test_user_non_canonical_path_redirects_permanently_to_canonical_path(self):
             """
-            Tests that a logged in user requesting the page with an extra query string is redirected permanently (301) to the canonical page URL.
+            Creates a user and logs him in, and tests that requesting the page with an extra query string redirects permanently (301) to the canonical page URL.
             """
-            self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+            self._create_one_user_and_login()
             r = self.client.get(path=self.page_url + '?utm_source=test')
             self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
