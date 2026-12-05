@@ -42,7 +42,7 @@ class UserFriendListView(UserMixin, PermissionRequiredMixin, FriendsMixin, gener
 
     def dispatch(self, request, *args, **kwargs):
         """
-        Deny access to crawlers which identify as Googlebot, meta-webindexer, meta-externalagent, PetalBot or facebookexternalhit in Speedy Net, since friend lists are disallowed in robots.txt.
+        Deny access to crawlers which identify as Googlebot, meta-webindexer, meta-externalagent, AdsBot-Google, PetalBot or facebookexternalhit in Speedy Net, since friend lists are disallowed in robots.txt.
 
         :param request: The HTTP request.
         :type request: django.http.HttpRequest
@@ -52,10 +52,10 @@ class UserFriendListView(UserMixin, PermissionRequiredMixin, FriendsMixin, gener
         :type kwargs: dict
         :return: The response of the view.
         :rtype: django.http.HttpResponse
-        :raises PermissionDenied: If the user agent contains "Googlebot/", "meta-webindexer/", "meta-externalagent/", "PetalBot;" or "facebookexternalhit/" in Speedy Net.
+        :raises PermissionDenied: If the user agent contains "Googlebot/", "meta-webindexer/", "meta-externalagent/", "AdsBot-Google", "PetalBot;" or "facebookexternalhit/" in Speedy Net.
         """
         user_agent = request.META.get('HTTP_USER_AGENT', '')
-        if ((django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) and (('Googlebot/' in user_agent) or ('meta-webindexer/' in user_agent) or ('meta-externalagent/' in user_agent) or ('PetalBot;' in user_agent) or ('facebookexternalhit/' in user_agent))):
+        if ((django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) and (('Googlebot/' in user_agent) or ('meta-webindexer/' in user_agent) or ('meta-externalagent/' in user_agent) or ('AdsBot-Google' in user_agent) or ('PetalBot;' in user_agent) or ('facebookexternalhit/' in user_agent))):
             raise PermissionDenied()
         return super().dispatch(request=request, *args, **kwargs)
 
