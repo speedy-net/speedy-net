@@ -200,6 +200,18 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
 
+            def test_user_agent_with_chrome_138_mobile_is_blocked_only_on_speedy_net(self):
+                """
+                Asserts a user agent which contains "Chrome/138.0.0.0 Mobile Safari/537.36" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
+                """
+                self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)')
+
+            def test_user_agent_with_chrome_138_mobilesafari_is_not_blocked(self):
+                """
+                Asserts a user agent which contains "Chrome/138.0.0.0 MobileSafari/537.36" (no space before "Safari") gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
+                """
+                self.run_test_user_agent_without_slash_is_not_blocked(user_agent='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 MobileSafari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)')
+
             def test_user_agent_with_chrome_150_is_not_blocked(self):
                 """
                 Asserts a user agent which contains "Chrome/150.0.0.0 Safari/537.36" gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).

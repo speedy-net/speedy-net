@@ -60,6 +60,20 @@ if (django_settings.TESTS):
             r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0')
             self.assertEqual(first=r.status_code, second=(403 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) else 200))
 
+        def test_visitor_with_chrome_138_mobile_user_agent_is_denied_only_on_speedy_net(self):
+            """
+            Asserts a visitor with a user agent of Chrome version 138 on a mobile device (with "Mobile" before "Safari") gets a 403 Forbidden response on Speedy Net and a 200 OK response on other sites.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)')
+            self.assertEqual(first=r.status_code, second=(403 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) else 200))
+
+        def test_visitor_with_chrome_138_mobilesafari_user_agent_is_allowed(self):
+            """
+            Asserts a visitor with a user agent of Chrome version 138 with "MobileSafari" (no space before "Safari") gets a 200 OK response on all sites.
+            """
+            r = self.client.get(path=self.page_url, HTTP_USER_AGENT='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 MobileSafari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)')
+            self.assertEqual(first=r.status_code, second=200)
+
         def test_visitor_with_chrome_150_user_agent_is_allowed(self):
             """
             Asserts a visitor with a user agent of Chrome version 150 gets a 200 OK response on all sites.
