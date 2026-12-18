@@ -33,7 +33,7 @@ if (django_settings.TESTS):
             Provides assertion helpers for checking where '/me/' redirects a user, based on the active site and the user's activation state.
             """
 
-            def assert_me_url_redirects(self, expected_url):
+            def _assert_me_url_redirects(self, expected_url):
                 """
                 Asserts that GET '/me/' redirects to the given expected URL.
 
@@ -42,37 +42,30 @@ if (django_settings.TESTS):
                 r = self.client.get(path='/me/')
                 self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
 
-            def assert_me_url_redirects_to_login_url(self):
-                """
-                Asserts that '/me/' redirects to the login page.
-                """
-                expected_url = '/login/?next=/me/'
-                self.assert_me_url_redirects(expected_url=expected_url)
-
-            def assert_me_url_redirects_to_user_profile_url(self, user):
+            def _assert_me_url_redirects_to_user_profile_url(self, user):
                 """
                 Asserts that '/me/' redirects to the given user's profile page.
 
                 :param user: The user whose profile page '/me/' is expected to redirect to.
                 """
                 expected_url = '/{}/'.format(user.slug)
-                self.assert_me_url_redirects(expected_url=expected_url)
+                self._assert_me_url_redirects(expected_url=expected_url)
 
-            def assert_me_url_redirects_to_welcome_url(self):
+            def _assert_me_url_redirects_to_welcome_url(self):
                 """
                 Asserts that '/me/' redirects to the welcome page.
                 """
                 expected_url = '/welcome/'
-                self.assert_me_url_redirects(expected_url=expected_url)
+                self._assert_me_url_redirects(expected_url=expected_url)
 
-            def assert_me_url_redirects_to_registration_step_2_url(self):
+            def _assert_me_url_redirects_to_registration_step_2_url(self):
                 """
                 Asserts that '/me/' redirects to the registration step 2 page.
                 """
                 expected_url = '/registration-step-2/'
-                self.assert_me_url_redirects(expected_url=expected_url)
+                self._assert_me_url_redirects(expected_url=expected_url)
 
-            def assert_me_url_redirects_after_login_by_site_user_and_random_choice(self, user, random_choice):
+            def _assert_me_url_redirects_after_login_by_site_user_and_random_choice(self, user, random_choice):
                 """
                 Asserts the expected active/profile states of the user, and where '/me/' redirects to, depending on the current site and the given random choice.
 
@@ -85,19 +78,19 @@ if (django_settings.TESTS):
                         self.assertIs(expr1=user.profile.is_active, expr2=True)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
-                        self.assert_me_url_redirects_to_user_profile_url(user=user)
+                        self._assert_me_url_redirects_to_user_profile_url(user=user)
                     elif (random_choice == 2):
                         self.assertIs(expr1=user.is_active, expr2=False)
                         self.assertIs(expr1=user.profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
-                        self.assert_me_url_redirects_to_welcome_url()
+                        self._assert_me_url_redirects_to_welcome_url()
                     elif (random_choice == 3):
                         self.assertIs(expr1=user.is_active, expr2=False)
                         self.assertIs(expr1=user.profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
-                        self.assert_me_url_redirects_to_welcome_url()
+                        self._assert_me_url_redirects_to_welcome_url()
                     else:
                         raise NotImplementedError("Invalid random choice.")
                 elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
@@ -106,23 +99,30 @@ if (django_settings.TESTS):
                         self.assertIs(expr1=user.profile.is_active, expr2=True)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=True)
-                        self.assert_me_url_redirects_to_user_profile_url(user=user)
+                        self._assert_me_url_redirects_to_user_profile_url(user=user)
                     elif (random_choice == 2):
                         self.assertIs(expr1=user.is_active, expr2=True)
                         self.assertIs(expr1=user.profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=True)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
-                        self.assert_me_url_redirects_to_registration_step_2_url()
+                        self._assert_me_url_redirects_to_registration_step_2_url()
                     elif (random_choice == 3):
                         self.assertIs(expr1=user.is_active, expr2=False)
                         self.assertIs(expr1=user.profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_net_profile.is_active, expr2=False)
                         self.assertIs(expr1=user.speedy_match_profile.is_active, expr2=False)
-                        self.assert_me_url_redirects_to_welcome_url()
+                        self._assert_me_url_redirects_to_welcome_url()
                     else:
                         raise NotImplementedError("Invalid random choice.")
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
+
+            def assert_me_url_redirects_to_login_url(self):
+                """
+                Asserts that '/me/' redirects to the login page.
+                """
+                expected_url = '/login/?next=/me/'
+                self._assert_me_url_redirects(expected_url=expected_url)
 
 
         class IndexViewTestCaseMixin(SpeedyCoreAccountsModelsMixin, TestCaseMixin):
@@ -206,9 +206,9 @@ if (django_settings.TESTS):
                 Asserts a logged-in user opening '/me/' is redirected to his own profile page.
                 """
                 self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assert_me_url_redirects_to_user_profile_url(user=self.user)
+                self._assert_me_url_redirects_to_user_profile_url(user=self.user)
                 # Assert expected_url directly once to confirm.
-                self.assert_me_url_redirects(expected_url='/markmark/')
+                self._assert_me_url_redirects(expected_url='/markmark/')
 
 
         @only_on_sites_with_login
@@ -216,6 +216,18 @@ if (django_settings.TESTS):
             """
             Tests logging in via '/me/' using a user's slug, username, confirmed email, or unconfirmed email, for a user in a randomly chosen activation state, as well as login failures with wrong credentials.
             """
+
+            def _assert_me_url_redirects_after_login(self, user):
+                """
+                Asserts where '/me/' redirects to after logging in as the given user, based on the random choice made in set_up.
+
+                :param user: The user that was logged in; must be self.user.
+                """
+                if (user == self.user):
+                    random_choice = self.random_choice
+                else:
+                    raise NotImplementedError("Invalid user.")
+                self._assert_me_url_redirects_after_login_by_site_user_and_random_choice(user=user, random_choice=random_choice)
 
             def set_up(self):
                 """
@@ -241,45 +253,33 @@ if (django_settings.TESTS):
                     unconfirmed_email_address_count=1,
                 )
 
-            def assert_me_url_redirects_after_login(self, user):
-                """
-                Asserts where '/me/' redirects to after logging in as the given user, based on the random choice made in set_up.
-
-                :param user: The user that was logged in; must be self.user.
-                """
-                if (user == self.user):
-                    random_choice = self.random_choice
-                else:
-                    raise NotImplementedError("Invalid user.")
-                self.assert_me_url_redirects_after_login_by_site_user_and_random_choice(user=user, random_choice=random_choice)
-
             def test_user_can_login_with_slug(self):
                 """
                 Asserts a user can log in using his slug and is redirected as expected afterwards.
                 """
                 self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_user_can_login_with_username(self):
                 """
                 Asserts a user can log in using his username and is redirected as expected afterwards.
                 """
                 self.client.login(username=self.user.username, password=tests_settings.USER_PASSWORD)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_user_can_login_with_confirmed_email_address(self):
                 """
                 Asserts a user can log in using his confirmed email address and is redirected as expected afterwards.
                 """
                 self.client.login(username=self.confirmed_email_address.email, password=tests_settings.USER_PASSWORD)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_user_can_login_with_unconfirmed_email_address(self):
                 """
                 Asserts a user can log in using his unconfirmed email address and is redirected as expected afterwards.
                 """
                 self.client.login(username=self.unconfirmed_email_address.email, password=tests_settings.USER_PASSWORD)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_user_cannot_login_with_wrong_slug(self):
                 """
@@ -2299,6 +2299,24 @@ if (django_settings.TESTS):
             login_url = '/login/'
             _other_user_password = 'abcdef12'
 
+            def _assert_me_url_redirects_after_login(self, user):
+                """
+                Asserts where '/me/' redirects to after logging in as the given user, based on the random choices made in set_up.
+
+                :param user: The user that was logged in; must be self.user or self.other_user.
+                """
+                if (user == self.user):
+                    random_choice = self.random_choice_1
+                elif (user == self.other_user):
+                    random_choice = self.random_choice_2
+                else:
+                    raise NotImplementedError("Invalid user.")
+                self._assert_me_url_redirects_after_login_by_site_user_and_random_choice(user=user, random_choice=random_choice)
+                if (user == self.user):
+                    if (random_choice == 1):
+                        # Assert expected_url directly once to confirm.
+                        self._assert_me_url_redirects(expected_url='/slug-with-dots/')
+
             def set_up(self):
                 """
                 Creates a user with a dotted slug and email address (in a randomly chosen activation state), another user with a known password (in a randomly chosen activation state), and two further inactive users.
@@ -2339,24 +2357,6 @@ if (django_settings.TESTS):
                     unconfirmed_email_address_count=2,
                 )
 
-            def assert_me_url_redirects_after_login(self, user):
-                """
-                Asserts where '/me/' redirects to after logging in as the given user, based on the random choices made in set_up.
-
-                :param user: The user that was logged in; must be self.user or self.other_user.
-                """
-                if (user == self.user):
-                    random_choice = self.random_choice_1
-                elif (user == self.other_user):
-                    random_choice = self.random_choice_2
-                else:
-                    raise NotImplementedError("Invalid user.")
-                self.assert_me_url_redirects_after_login_by_site_user_and_random_choice(user=user, random_choice=random_choice)
-                if (user == self.user):
-                    if (random_choice == 1):
-                        # Assert expected_url directly once to confirm.
-                        self.assert_me_url_redirects(expected_url='/slug-with-dots/')
-
             def test_visitor_can_see_login_page(self):
                 """
                 Asserts the login page is served with the login template.
@@ -2376,7 +2376,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_username(self):
                 """
@@ -2389,7 +2389,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_original_slug(self):
                 """
@@ -2402,7 +2402,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_slug_modified(self):
                 """
@@ -2415,7 +2415,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_slug_uppercase(self):
                 """
@@ -2428,7 +2428,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_email(self):
                 """
@@ -2440,7 +2440,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_email_uppercase(self):
                 """
@@ -2452,7 +2452,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_other_user_email_and_password(self):
                 """
@@ -2464,7 +2464,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.other_user)
+                self._assert_me_url_redirects_after_login(user=self.other_user)
 
             def test_visitor_can_still_login_if_they_are_not_active_user_1(self):
                 """
@@ -2478,10 +2478,10 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
                 if (django_settings.ACTIVATE_PROFILE_AFTER_REGISTRATION):
                     # Inactive users are redirected to welcome url ('/welcome/') instead of their user profile url.
-                    self.assert_me_url_redirects_to_welcome_url()
+                    self._assert_me_url_redirects_to_welcome_url()
                 else:
                     # Inactive users are redirected to registration step 2 url ('/registration-step-2/') instead of their user profile url.
-                    self.assert_me_url_redirects_to_registration_step_2_url()
+                    self._assert_me_url_redirects_to_registration_step_2_url()
 
             def test_visitor_can_still_login_if_they_are_not_active_user_2(self):
                 """
@@ -2494,7 +2494,7 @@ if (django_settings.TESTS):
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
                 # Speedy Net inactive users are redirected to welcome url ('/welcome/') instead of their user profile url.
-                self.assert_me_url_redirects_to_welcome_url()
+                self._assert_me_url_redirects_to_welcome_url()
 
             def test_visitor_can_login_using_email_if_there_are_two_users_returned(self):
                 """
@@ -2517,7 +2517,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.other_user)
+                self._assert_me_url_redirects_after_login(user=self.other_user)
 
             def test_visitor_can_login_using_short_password(self):
                 """
@@ -2535,7 +2535,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.user)
+                self._assert_me_url_redirects_after_login(user=self.user)
 
             def test_visitor_can_login_using_short_username_and_password(self):
                 """
@@ -2554,7 +2554,7 @@ if (django_settings.TESTS):
                 }
                 r = self.client.post(path=self.login_url, data=data)
                 self.assertRedirects(response=r, expected_url='/me/', status_code=302, target_status_code=302)
-                self.assert_me_url_redirects_after_login(user=self.other_user)
+                self._assert_me_url_redirects_after_login(user=self.other_user)
 
             def test_visitor_cannot_login_using_wrong_email(self):
                 """
@@ -2820,30 +2820,7 @@ if (django_settings.TESTS):
             Tests the logout view: logging out a user in various activation states, and that logout requires POST.
             """
 
-            def set_up(self):
-                """
-                Logs in as a user in a randomly chosen activation state (active, inactive, or Speedy Net-inactive).
-                """
-                super().set_up()
-                self.random_choice = random.choice([1, 2, 3])
-                if (self.random_choice == 1):
-                    self.user = ActiveUserFactory()
-                elif (self.random_choice == 2):
-                    self.user = InactiveUserFactory()
-                elif (self.random_choice == 3):
-                    self.user = SpeedyNetInactiveUserFactory()
-                else:
-                    raise NotImplementedError("Invalid random choice.")
-                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assert_models_count(
-                    entity_count=1,
-                    user_count=1,
-                    user_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
-                    confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
-                    unconfirmed_email_address_count=0,
-                )
-
-            def assert_user_is_active_and_redirects(self, r):
+            def _assert_user_is_active_and_redirects(self, r):
                 """
                 Asserts the user's activation state and that the given response redirects accordingly, based on the site and the random choice made in set_up.
 
@@ -2894,12 +2871,35 @@ if (django_settings.TESTS):
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
 
+            def set_up(self):
+                """
+                Logs in as a user in a randomly chosen activation state (active, inactive, or Speedy Net-inactive).
+                """
+                super().set_up()
+                self.random_choice = random.choice([1, 2, 3])
+                if (self.random_choice == 1):
+                    self.user = ActiveUserFactory()
+                elif (self.random_choice == 2):
+                    self.user = InactiveUserFactory()
+                elif (self.random_choice == 3):
+                    self.user = SpeedyNetInactiveUserFactory()
+                else:
+                    raise NotImplementedError("Invalid random choice.")
+                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+                self.assert_models_count(
+                    entity_count=1,
+                    user_count=1,
+                    user_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                    confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
+                    unconfirmed_email_address_count=0,
+                )
+
             def test_user_can_logout(self):
                 """
                 Asserts a logged-in user can log out via POST and becomes anonymous afterwards.
                 """
                 r = self.client.get(path='/')
-                self.assert_user_is_active_and_redirects(r=r)
+                self._assert_user_is_active_and_redirects(r=r)
                 r = self.client.post(path='/logout/')
                 self.assertEqual(first=r.status_code, second=200)
                 r = self.client.get(path='/')
@@ -2910,7 +2910,7 @@ if (django_settings.TESTS):
                 Asserts logging out via GET fails with a 405 response and the user remains logged in.
                 """
                 r = self.client.get(path='/')
-                self.assert_user_is_active_and_redirects(r=r)
+                self._assert_user_is_active_and_redirects(r=r)
                 r = self.client.get(path='/logout/')
                 self.assertEqual(first=r.status_code, second=405)
                 r = self.client.get(path='/', follow=True)
@@ -4588,40 +4588,7 @@ if (django_settings.TESTS):
             Tests the verify email address view: error handling for invalid/wrong links, already-confirmed emails, wrong confirmation tokens, and the wrong logged-in user, plus the successful confirmation flow.
             """
 
-            def set_up(self):
-                """
-                Creates two users (each in a randomly chosen activation state), and gives the first user one confirmed and one unconfirmed email address.
-                """
-                super().set_up()
-                self.random_choice_1 = random.choice([1, 2, 3])
-                if (self.random_choice_1 == 1):
-                    self.user = ActiveUserFactory()
-                elif (self.random_choice_1 == 2):
-                    self.user = InactiveUserFactory()
-                elif (self.random_choice_1 == 3):
-                    self.user = SpeedyNetInactiveUserFactory()
-                else:
-                    raise NotImplementedError("Invalid random choice.")
-                self.random_choice_2 = random.choice([1, 2, 3])
-                if (self.random_choice_2 == 1):
-                    self.other_user = ActiveUserFactory()
-                elif (self.random_choice_2 == 2):
-                    self.other_user = InactiveUserFactory()
-                elif (self.random_choice_2 == 3):
-                    self.other_user = SpeedyNetInactiveUserFactory()
-                else:
-                    raise NotImplementedError("Invalid random choice.")
-                self.confirmed_email_address = UserEmailAddressFactory(user=self.user, is_confirmed=True)
-                self.unconfirmed_email_address = UserEmailAddressFactory(user=self.user, is_confirmed=False)
-                self.assert_models_count(
-                    entity_count=2,
-                    user_count=2,
-                    user_email_address_count=2 + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_1)] + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_2)],
-                    confirmed_email_address_count=1 + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_1)] + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_2)],
-                    unconfirmed_email_address_count=1,
-                )
-
-            def assert_verify_email_url_redirects_after_error(self, r, user):
+            def _assert_verify_email_url_redirects_after_error(self, r, user):
                 """
                 Asserts where a verification error redirects to, based on the given user's activation state and the site, and returns the final response obtained after following the redirect chain.
 
@@ -4691,6 +4658,39 @@ if (django_settings.TESTS):
                     raise NotImplementedError("Unsupported SITE_ID.")
                 return r
 
+            def set_up(self):
+                """
+                Creates two users (each in a randomly chosen activation state), and gives the first user one confirmed and one unconfirmed email address.
+                """
+                super().set_up()
+                self.random_choice_1 = random.choice([1, 2, 3])
+                if (self.random_choice_1 == 1):
+                    self.user = ActiveUserFactory()
+                elif (self.random_choice_1 == 2):
+                    self.user = InactiveUserFactory()
+                elif (self.random_choice_1 == 3):
+                    self.user = SpeedyNetInactiveUserFactory()
+                else:
+                    raise NotImplementedError("Invalid random choice.")
+                self.random_choice_2 = random.choice([1, 2, 3])
+                if (self.random_choice_2 == 1):
+                    self.other_user = ActiveUserFactory()
+                elif (self.random_choice_2 == 2):
+                    self.other_user = InactiveUserFactory()
+                elif (self.random_choice_2 == 3):
+                    self.other_user = SpeedyNetInactiveUserFactory()
+                else:
+                    raise NotImplementedError("Invalid random choice.")
+                self.confirmed_email_address = UserEmailAddressFactory(user=self.user, is_confirmed=True)
+                self.unconfirmed_email_address = UserEmailAddressFactory(user=self.user, is_confirmed=False)
+                self.assert_models_count(
+                    entity_count=2,
+                    user_count=2,
+                    user_email_address_count=2 + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_1)] + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_2)],
+                    confirmed_email_address_count=1 + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_1)] + {"1": 1, "2": 0, "3": 1}[str(self.random_choice_2)],
+                    unconfirmed_email_address_count=1,
+                )
+
             def test_wrong_link_gives_404(self):
                 """
                 Asserts a verification link for an email address belonging to no known user gives a 404.
@@ -4728,7 +4728,7 @@ if (django_settings.TESTS):
                 email_id = self.confirmed_email_address.id
                 token = "222"
                 r = self.client.get(path='/edit-profile/emails/{}/verify/{}/'.format(email_id, token))
-                r = self.assert_verify_email_url_redirects_after_error(r=r, user=self.user)
+                r = self._assert_verify_email_url_redirects_after_error(r=r, user=self.user)
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertListEqual(list1=list(map(str, r.context['messages'])), list2=[self._youve_already_confirmed_this_email_address_error_message])
 
@@ -4768,7 +4768,7 @@ if (django_settings.TESTS):
                 email_id = self.unconfirmed_email_address.id
                 token = "222"
                 r = self.client.get(path='/edit-profile/emails/{}/verify/{}/'.format(email_id, token))
-                r = self.assert_verify_email_url_redirects_after_error(r=r, user=self.user)
+                r = self._assert_verify_email_url_redirects_after_error(r=r, user=self.user)
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertListEqual(list1=list(map(str, r.context['messages'])), list2=[self._invalid_confirmation_link_error_message])
                 self.assertIs(expr1=UserEmailAddress.objects.get(pk=self.unconfirmed_email_address.pk).is_confirmed, expr2=False)

@@ -26,18 +26,7 @@ if (django_settings.TESTS):
             Tests the interaction between blocking users and friendship requests/friendships, run only once (in English) since it is language-independent.
             """
 
-            def set_up(self):
-                """
-                Create two users, one accepted friendship and one pending friendship request in each direction for user_1.
-                """
-                super().set_up()
-                self.user_1 = ActiveUserFactory()
-                self.user_2 = ActiveUserFactory()
-                Friend.objects.add_friend(from_user=self.user_1, to_user=ActiveUserFactory()).accept()
-                Friend.objects.add_friend(from_user=self.user_1, to_user=ActiveUserFactory())
-                Friend.objects.add_friend(from_user=ActiveUserFactory(), to_user=self.user_1)
-
-            def assert_counters(self, user, received_friendship_requests, sent_friendship_requests, friends):
+            def _assert_counters(self, user, received_friendship_requests, sent_friendship_requests, friends):
                 """
                 Assert the given user's received friendship requests count, sent friendship requests count and friends count, via several equivalent APIs.
 
@@ -64,12 +53,23 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.friends.count(), second=friends)
                 self.assertEqual(first=user.speedy_net_profile.all_friends_count, second=friends)
 
+            def set_up(self):
+                """
+                Create two users, one accepted friendship and one pending friendship request in each direction for user_1.
+                """
+                super().set_up()
+                self.user_1 = ActiveUserFactory()
+                self.user_2 = ActiveUserFactory()
+                Friend.objects.add_friend(from_user=self.user_1, to_user=ActiveUserFactory()).accept()
+                Friend.objects.add_friend(from_user=self.user_1, to_user=ActiveUserFactory())
+                Friend.objects.add_friend(from_user=ActiveUserFactory(), to_user=self.user_1)
+
             def test_initial_counters_are_correct(self):
                 """
                 Asserts the initial counters set up in set_up are as expected: user_1 has one received request, one sent request and one friend; user_2 has none.
                 """
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
             def test_deleting_users_resets_counters_and_new_friendships_update_them(self):
                 """
@@ -78,78 +78,78 @@ if (django_settings.TESTS):
                 for user in User.objects.all().exclude(pk=self.user_1.pk):
                     user.delete()
                 self.user_2 = None
-                self.assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Friend.objects.add_friend(from_user=self.user_1, to_user=ActiveUserFactory()).accept()
-                self.assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
+                self._assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
                 Friend.objects.add_friend(from_user=ActiveUserFactory(), to_user=self.user_1).accept()
-                self.assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=2)
+                self._assert_counters(user=self.user_1, received_friendship_requests=0, sent_friendship_requests=0, friends=2)
 
             def test_if_no_relation_between_users_nothing_get_affected(self):
                 """
                 Asserts blocking and unblocking two users who have no friendship request or friendship between them does not change either user's counters.
                 """
                 Block.objects.block(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Block.objects.unblock(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
             def test_if_user1_blocked_user2_request_is_removed(self):
                 """
                 Asserts that after user_1 sends a friendship request to user_2, blocking user_2 removes that pending request, and unblocking does not restore it.
                 """
                 Friend.objects.add_friend(from_user=self.user_1, to_user=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=2, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=1, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=2, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=1, sent_friendship_requests=0, friends=0)
                 Block.objects.block(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Block.objects.unblock(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
             def test_if_user2_blocked_user1_request_is_removed(self):
                 """
                 Asserts that after user_1 sends a friendship request to user_2, blocking user_1 (by user_2) removes that pending request, and unblocking does not restore it.
                 """
                 Friend.objects.add_friend(from_user=self.user_1, to_user=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=2, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=1, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=2, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=1, sent_friendship_requests=0, friends=0)
                 Block.objects.block(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Block.objects.unblock(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
             def test_if_user1_blocked_user2_friendship_is_removed(self):
                 """
                 Asserts that after user_1 and user_2 become friends, blocking user_2 removes that friendship, and unblocking does not restore it.
                 """
                 Friend.objects.add_friend(from_user=self.user_1, to_user=self.user_2).accept()
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=2)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=2)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
                 Block.objects.block(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Block.objects.unblock(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
             def test_if_user2_blocked_user1_friendship_is_removed(self):
                 """
                 Asserts that after user_1 and user_2 become friends, blocking user_1 (by user_2) removes that friendship, and unblocking does not restore it.
                 """
                 Friend.objects.add_friend(from_user=self.user_1, to_user=self.user_2).accept()
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=2)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=2)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=1)
                 Block.objects.block(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
                 Block.objects.unblock(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
-                self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
+                self._assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
+                self._assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
 
         @only_on_sites_with_login

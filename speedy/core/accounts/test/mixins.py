@@ -982,6 +982,18 @@ if (django_settings.TESTS):
             """
             return 'null value in column "{}" of relation "{}" violates not-null constraint'.format(column, relation)
 
+        def _assert_required_fields_and_errors_dict(self, required_fields, errors_dict):
+            """
+            Asserts that errors_dict's keys exactly match required_fields, and that errors_dict equals the "this field is required" errors dict built from required_fields.
+
+            :param required_fields: The expected required field names.
+            :type required_fields: list
+            :param errors_dict: The actual errors dict to check.
+            :type errors_dict: dict
+            """
+            self.assertSetEqual(set1=set(errors_dict.keys()), set2=set(required_fields))
+            self.assertDictEqual(d1=errors_dict, d2=self._all_the_required_fields_are_required_errors_dict_by_required_fields(required_fields=required_fields))
+
         def set_up(self):
             """
             Sets up all the localized speedy.core.accounts validation error message and success message attributes used by the test cases, based on self.language_code. Builds per-language dicts of error/success message texts and assigns the entry for self.language_code to the corresponding self._xxx_error_message/self._xxx_success_message attribute.
@@ -1677,18 +1689,6 @@ if (django_settings.TESTS):
             self.assertListEqual(list1=self._registration_form_all_the_required_fields_keys()[:1], list2=[to_attribute(name='first_name')])
             self.assertListEqual(list1=self._profile_form_all_the_required_fields_keys()[:1], list2=[to_attribute(name='first_name')])
 
-        def assert_required_fields_and_errors_dict(self, required_fields, errors_dict):
-            """
-            Asserts that errors_dict's keys exactly match required_fields, and that errors_dict equals the "this field is required" errors dict built from required_fields.
-
-            :param required_fields: The expected required field names.
-            :type required_fields: list
-            :param errors_dict: The actual errors dict to check.
-            :type errors_dict: dict
-            """
-            self.assertSetEqual(set1=set(errors_dict.keys()), set2=set(required_fields))
-            self.assertDictEqual(d1=errors_dict, d2=self._all_the_required_fields_are_required_errors_dict_by_required_fields(required_fields=required_fields))
-
         def assert_registration_form_required_fields(self, required_fields):
             """
             Asserts that required_fields are exactly the registration form's required fields, each mapped to a "this field is required" error.
@@ -1696,7 +1696,7 @@ if (django_settings.TESTS):
             :param required_fields: The expected required field names.
             :type required_fields: list
             """
-            self.assert_required_fields_and_errors_dict(required_fields=required_fields, errors_dict=self._registration_form_all_the_required_fields_are_required_errors_dict())
+            self._assert_required_fields_and_errors_dict(required_fields=required_fields, errors_dict=self._registration_form_all_the_required_fields_are_required_errors_dict())
 
         def assert_profile_form_required_fields(self, required_fields):
             """
@@ -1705,6 +1705,6 @@ if (django_settings.TESTS):
             :param required_fields: The expected required field names.
             :type required_fields: list
             """
-            self.assert_required_fields_and_errors_dict(required_fields=required_fields, errors_dict=self._profile_form_all_the_required_fields_are_required_errors_dict())
+            self._assert_required_fields_and_errors_dict(required_fields=required_fields, errors_dict=self._profile_form_all_the_required_fields_are_required_errors_dict())
 
 

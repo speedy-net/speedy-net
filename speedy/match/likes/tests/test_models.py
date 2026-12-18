@@ -29,21 +29,7 @@ if (django_settings.TESTS):
             Tests that blocking affects like counters only in the direction of the block (blocker's likes-from counter is reduced, but the blocked user's likes-to counter is unaffected), run only once (in English) since it is language-independent.
             """
 
-            def set_up(self):
-                """
-                Creates two users (user_1, user_2) along with several likes to and from other users, to use as a baseline for testing block-related like counter changes.
-                """
-                super().set_up()
-                self.user_1 = ActiveUserFactory()
-                self.user_2 = ActiveUserFactory()
-                UserLike.objects.add_like(from_user=self.user_1, to_user=ActiveUserFactory())
-                UserLike.objects.add_like(from_user=self.user_1, to_user=ActiveUserFactory())
-                UserLike.objects.add_like(from_user=self.user_2, to_user=ActiveUserFactory())
-                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_1)
-                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_2)
-                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_2)
-
-            def assert_counters(self, user, likes_from_user, likes_to_user):
+            def _assert_counters(self, user, likes_from_user, likes_to_user):
                 """
                 Asserts the given user's likes-from and likes-to counters (both via direct queries and related managers) match the expected values.
 
@@ -63,51 +49,65 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.likes_to_user.count(), second=likes_to_user)
                 self.assertEqual(first=user.speedy_match_profile.likes_to_user_count, second=likes_to_user)
 
+            def set_up(self):
+                """
+                Creates two users (user_1, user_2) along with several likes to and from other users, to use as a baseline for testing block-related like counter changes.
+                """
+                super().set_up()
+                self.user_1 = ActiveUserFactory()
+                self.user_2 = ActiveUserFactory()
+                UserLike.objects.add_like(from_user=self.user_1, to_user=ActiveUserFactory())
+                UserLike.objects.add_like(from_user=self.user_1, to_user=ActiveUserFactory())
+                UserLike.objects.add_like(from_user=self.user_2, to_user=ActiveUserFactory())
+                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_1)
+                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_2)
+                UserLike.objects.add_like(from_user=ActiveUserFactory(), to_user=self.user_2)
+
             def test_initial_like_counters_are_correct(self):
                 """
                 Asserts the initial like counters created by set_up are correct for user_1 and user_2.
                 """
-                self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
+                self._assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
 
             def test_if_no_relation_between_users_nothing_get_affected(self):
                 """
                 Asserts that blocking and then unblocking two users who have no existing like relation leaves their like counters unchanged.
                 """
                 Block.objects.block(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
+                self._assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
                 Block.objects.unblock(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
+                self._assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
 
             def test_if_user1_blocked_user2_like_is_removed(self):
                 """
                 Asserts that when user_1 blocks user_2, the like from user_1 to user_2 is removed, and it stays removed after unblocking.
                 """
                 UserLike.objects.add_like(from_user=self.user_1, to_user=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
+                self._assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
                 Block.objects.block(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
+                self._assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
                 Block.objects.unblock(blocker=self.user_1, blocked=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
+                self._assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
 
             def test_if_user2_blocked_user1_like_is_not_removed(self):
                 """
                 Asserts that when user_2 blocks user_1, the like from user_1 to user_2 is unaffected, and remains unaffected after unblocking.
                 """
                 UserLike.objects.add_like(from_user=self.user_1, to_user=self.user_2)
-                self.assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
+                self._assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
                 Block.objects.block(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
+                self._assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
                 Block.objects.unblock(blocker=self.user_2, blocked=self.user_1)
-                self.assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
-                self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
+                self._assert_counters(user=self.user_1, likes_from_user=3, likes_to_user=1)
+                self._assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=3)
 
 
         @only_on_speedy_match

@@ -55,6 +55,72 @@ if (django_settings.TESTS):
             _valid_string_values_to_test_max_length_50000 = _valid_string_values_to_test + ["a" * 60, "a" * 120, "a" * 121, "b" * 200, "a" * 5000, "a" * 50000]
             _too_long_string_values_to_test_max_length_50000 = ["a" * 50001, "a" * 100000, "b" * 1000000]
 
+            def _assert_list_2_contains_all_elements_in_list_1(self, list_1, list_2):
+                """
+                Asserts that every element of list_1 is contained in list_2.
+
+                :param list_1: The list of expected-to-be-contained elements.
+                :param list_2: The list expected to contain all elements of list_1.
+                """
+                for value in list_1:
+                    self.assertIn(member=value, container=list_2)
+
+            def _assert_list_2_does_not_contain_elements_in_list_1(self, list_1, list_2):
+                """
+                Asserts that no element of list_1 is contained in list_2.
+
+                :param list_1: The list of elements expected to be absent.
+                :param list_2: The list expected not to contain any element of list_1.
+                """
+                for value in list_1:
+                    self.assertNotIn(member=value, container=list_2)
+
+            def _assert_valid_values_ok(self, values_to_test, valid_values_to_assign, valid_values_to_save, valid_values, invalid_values):
+                """
+                Asserts consistency between the full set of test values and its valid/invalid, assignable and savable subsets.
+
+                :param values_to_test: The full set of values to test.
+                :param valid_values_to_assign: The subset of values that are valid to assign on the model instance.
+                :param valid_values_to_save: The subset of values that are valid to persist on save.
+                :param valid_values: The subset of values considered fully valid.
+                :param invalid_values: The subset of values considered invalid.
+                """
+                self.assertIsNotNone(obj=values_to_test)
+                self.assertIsNotNone(obj=valid_values_to_assign)
+                self.assertIsNotNone(obj=valid_values_to_save)
+                self.assertIsNotNone(obj=valid_values)
+                self.assertIsNotNone(obj=invalid_values)
+                if (isinstance(values_to_test, range)):
+                    values_to_test = list(values_to_test)
+                if (isinstance(valid_values_to_assign, range)):
+                    valid_values_to_assign = list(valid_values_to_assign)
+                if (isinstance(valid_values_to_save, range)):
+                    valid_values_to_save = list(valid_values_to_save)
+                if (isinstance(valid_values, range)):
+                    valid_values = list(valid_values)
+                if (isinstance(invalid_values, range)):
+                    invalid_values = list(invalid_values)
+                self.assertGreater(a=len(values_to_test), b=0)
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=values_to_test)
+                self.assertLess(a=len(valid_values), b=len(values_to_test))
+                self.assertGreater(a=len(valid_values), b=0)
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=valid_values_to_save)
+                self.assertLess(a=len(valid_values), b=len(valid_values_to_save))
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=valid_values_to_save, list_2=values_to_test)
+                self.assertLessEqual(a=len(valid_values_to_save), b=len(values_to_test))
+                self.assertGreater(a=len(valid_values_to_save), b=0)
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=valid_values_to_assign)
+                self.assertLess(a=len(valid_values), b=len(valid_values_to_assign))
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=valid_values_to_assign, list_2=values_to_test)
+                self.assertLessEqual(a=len(valid_values_to_assign), b=len(values_to_test))
+                self.assertGreater(a=len(valid_values_to_assign), b=0)
+                self._assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values, list_2=values_to_test)
+                self.assertLess(a=len(invalid_values), b=len(values_to_test))
+                self.assertGreater(a=len(invalid_values), b=0)
+                self.assertListEqual(list1=invalid_values, list2=[value for value in values_to_test if (value not in valid_values)])
+                self.assertListEqual(list1=valid_values, list2=[value for value in values_to_test if (value not in invalid_values)])
+                self._assert_list_2_does_not_contain_elements_in_list_1(list_1=invalid_values, list_2=valid_values)
+
             def get_default_user_doron(self):
                 """
                 Returns a default (non-active-on-Speedy-Match) user fixture named Doron Matalon, with a vegan diet.
@@ -183,72 +249,6 @@ if (django_settings.TESTS):
                 self.assertSetEqual(set1=set(all_fields), set2=set(_all_fields))
                 for field_name in all_fields:
                     utils.validate_field(field_name=field_name, user=user)
-
-            def assert_list_2_contains_all_elements_in_list_1(self, list_1, list_2):
-                """
-                Asserts that every element of list_1 is contained in list_2.
-
-                :param list_1: The list of expected-to-be-contained elements.
-                :param list_2: The list expected to contain all elements of list_1.
-                """
-                for value in list_1:
-                    self.assertIn(member=value, container=list_2)
-
-            def assert_list_2_doesnt_contain_elements_in_list_1(self, list_1, list_2):
-                """
-                Asserts that no element of list_1 is contained in list_2.
-
-                :param list_1: The list of elements expected to be absent.
-                :param list_2: The list expected not to contain any element of list_1.
-                """
-                for value in list_1:
-                    self.assertNotIn(member=value, container=list_2)
-
-            def assert_valid_values_ok(self, values_to_test, valid_values_to_assign, valid_values_to_save, valid_values, invalid_values):
-                """
-                Asserts consistency between the full set of test values and its valid/invalid, assignable and savable subsets.
-
-                :param values_to_test: The full set of values to test.
-                :param valid_values_to_assign: The subset of values that are valid to assign on the model instance.
-                :param valid_values_to_save: The subset of values that are valid to persist on save.
-                :param valid_values: The subset of values considered fully valid.
-                :param invalid_values: The subset of values considered invalid.
-                """
-                self.assertIsNotNone(obj=values_to_test)
-                self.assertIsNotNone(obj=valid_values_to_assign)
-                self.assertIsNotNone(obj=valid_values_to_save)
-                self.assertIsNotNone(obj=valid_values)
-                self.assertIsNotNone(obj=invalid_values)
-                if (isinstance(values_to_test, range)):
-                    values_to_test = list(values_to_test)
-                if (isinstance(valid_values_to_assign, range)):
-                    valid_values_to_assign = list(valid_values_to_assign)
-                if (isinstance(valid_values_to_save, range)):
-                    valid_values_to_save = list(valid_values_to_save)
-                if (isinstance(valid_values, range)):
-                    valid_values = list(valid_values)
-                if (isinstance(invalid_values, range)):
-                    invalid_values = list(invalid_values)
-                self.assertGreater(a=len(values_to_test), b=0)
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=values_to_test)
-                self.assertLess(a=len(valid_values), b=len(values_to_test))
-                self.assertGreater(a=len(valid_values), b=0)
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=valid_values_to_save)
-                self.assertLess(a=len(valid_values), b=len(valid_values_to_save))
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=valid_values_to_save, list_2=values_to_test)
-                self.assertLessEqual(a=len(valid_values_to_save), b=len(values_to_test))
-                self.assertGreater(a=len(valid_values_to_save), b=0)
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=valid_values, list_2=valid_values_to_assign)
-                self.assertLess(a=len(valid_values), b=len(valid_values_to_assign))
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=valid_values_to_assign, list_2=values_to_test)
-                self.assertLessEqual(a=len(valid_values_to_assign), b=len(values_to_test))
-                self.assertGreater(a=len(valid_values_to_assign), b=0)
-                self.assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values, list_2=values_to_test)
-                self.assertLess(a=len(invalid_values), b=len(values_to_test))
-                self.assertGreater(a=len(invalid_values), b=0)
-                self.assertListEqual(list1=invalid_values, list2=[value for value in values_to_test if (value not in valid_values)])
-                self.assertListEqual(list1=valid_values, list2=[value for value in values_to_test if (value not in invalid_values)])
-                self.assert_list_2_doesnt_contain_elements_in_list_1(list_1=invalid_values, list_2=valid_values)
 
             def save_user_and_profile_and_assert_exceptions_for_integer(self, user, field_name, value_to_test, null, choices_only):
                 """
@@ -439,7 +439,7 @@ if (django_settings.TESTS):
                     self.assertListEqual(list1=range_to_test, list2=list(range(5)))
                     self.assertSetEqual(set1=set(range_to_test) - set(User.GENDER_VALID_VALUES), set2={User.GENDER_UNKNOWN, User.GENDER_MAX_VALUE_PLUS_ONE})
                     self.assertSetEqual(set1=set(range_to_test) - set(User.GENDER_VALID_VALUES), set2={0, 4})
-                    self.assert_list_2_contains_all_elements_in_list_1(list_1=User.GENDER_VALID_VALUES, list_2=range_to_test)
+                    self._assert_list_2_contains_all_elements_in_list_1(list_1=User.GENDER_VALID_VALUES, list_2=range_to_test)
                     values_to_test = self._empty_values_to_test + [list(), tuple(), User.GENDER_VALID_VALUES + User.GENDER_VALID_VALUES, tuple(User.GENDER_VALID_VALUES + User.GENDER_VALID_VALUES), User.GENDER_VALID_VALUES[0:2] + User.GENDER_VALID_VALUES[0:1], User.GENDER_VALID_VALUES[0:2] + User.GENDER_VALID_VALUES[0:2]]
                     for n in range(10 + 1):
                         if (n <= len(User.GENDER_VALID_VALUES)):
@@ -500,7 +500,7 @@ if (django_settings.TESTS):
                         values_to_test.extend([(value, value) for value in self._empty_values_to_test + self._non_int_string_values_to_test])
                     if (test_settings["test_invalid_ages"]):
                         values_to_test.extend([(value, SpeedyMatchSiteProfile.settings.MAX_AGE_TO_MATCH_ALLOWED - value) for value in range(-10, SpeedyMatchSiteProfile.settings.MAX_AGE_TO_MATCH_ALLOWED + 10 + 1)])
-                        self.assert_list_2_contains_all_elements_in_list_1(list_1=values_to_test_valid_ages, list_2=values_to_test)
+                        self._assert_list_2_contains_all_elements_in_list_1(list_1=values_to_test_valid_ages, list_2=values_to_test)
                     else:
                         values_to_test.extend(values_to_test_valid_ages)
                     self.assertIs(expr1=all((len(value) == 2) for value in values_to_test), expr2=True)
@@ -516,7 +516,7 @@ if (django_settings.TESTS):
                     self.assertEqual(first=valid_values[-1], second=(90, 90))
                     if (test_settings["test_invalid_ages"]):
                         invalid_values_valid_ages = [value for value in values_to_test_valid_ages if (value not in valid_values)]
-                        self.assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values_valid_ages, list_2=invalid_values)
+                        self._assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values_valid_ages, list_2=invalid_values)
                         self.assertListEqual(list1=invalid_values_valid_ages, list2=[(value, 180 - value) for value in range(91, 180 + 1)])
                         self.assertEqual(first=invalid_values_valid_ages[0], second=(91, 89))
                         self.assertEqual(first=invalid_values_valid_ages[-1], second=(180, 0))
@@ -549,7 +549,7 @@ if (django_settings.TESTS):
                         expected_invalid_keys_set = set()
                     self.assertListEqual(list1=range_to_test, list2=expected_range_to_test_list)
                     self.assertSetEqual(set1=set(range_to_test) - set(SpeedyMatchSiteProfile.RANK_VALID_VALUES), set2=expected_invalid_keys_set)
-                    self.assert_list_2_contains_all_elements_in_list_1(list_1=SpeedyMatchSiteProfile.RANK_VALID_VALUES, list_2=range_to_test)
+                    self._assert_list_2_contains_all_elements_in_list_1(list_1=SpeedyMatchSiteProfile.RANK_VALID_VALUES, list_2=range_to_test)
                     values_to_test, valid_values_to_save, valid_values, invalid_values_with_valid_ranks = [], [], [], []
                     if (test_settings["test_invalid_values_to_save"]):
                         values_to_test.extend(self._empty_values_to_test + [list(), tuple(), dict(), set()])
@@ -593,7 +593,7 @@ if (django_settings.TESTS):
                     valid_values_to_assign = values_to_test
                 if (invalid_values is None):
                     invalid_values = [value for value in values_to_test if (value not in valid_values)]
-                self.assert_valid_values_ok(values_to_test=values_to_test, valid_values_to_assign=valid_values_to_assign, valid_values_to_save=valid_values_to_save, valid_values=valid_values, invalid_values=invalid_values)
+                self._assert_valid_values_ok(values_to_test=values_to_test, valid_values_to_assign=valid_values_to_assign, valid_values_to_save=valid_values_to_save, valid_values=valid_values, invalid_values=invalid_values)
                 if (field_name in ['profile_picture']):
                     self.assertIs(expr1=test_settings["test_invalid_values_to_assign"], expr2=True)
                 else:
@@ -610,7 +610,7 @@ if (django_settings.TESTS):
                     self.assertListEqual(list1=valid_values_to_save, list2=valid_values_to_assign)
                 if (field_name in ['diet_match', 'smoking_status_match', 'relationship_status_match']):
                     self.assertGreater(a=len(invalid_values_with_valid_ranks), b=0)
-                    self.assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values_with_valid_ranks, list_2=invalid_values)
+                    self._assert_list_2_contains_all_elements_in_list_1(list_1=invalid_values_with_valid_ranks, list_2=invalid_values)
                 else:
                     self.assertIsNone(obj=invalid_values_with_valid_ranks)
                 for value_to_test in values_to_test:

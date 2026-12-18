@@ -23,7 +23,7 @@ if (django_settings.TESTS):
             Tests the FeedbackForm, covering field visibility/requirements for visitors vs. logged-in users, validation errors, and saving an abuse report.
             """
 
-            def assert_form_text_field(self, form):
+            def _assert_form_text_field(self, form):
                 """
                 Asserts the form's text field is marked as required.
 
@@ -43,7 +43,7 @@ if (django_settings.TESTS):
                 self.assertListEqual(list1=list(form.fields.keys()), list2=self._feedback_form_all_the_required_fields_keys(user_is_logged_in=False))
                 self.assertIs(expr1=form.fields['sender_name'].required, expr2=True)
                 self.assertIs(expr1=form.fields['sender_email'].required, expr2=True)
-                self.assert_form_text_field(form=form)
+                self._assert_form_text_field(form=form)
 
             def test_visitor_cannot_submit_form_without_all_the_required_fields(self):
                 """
@@ -69,7 +69,7 @@ if (django_settings.TESTS):
                 }
                 form = FeedbackForm(defaults=defaults)
                 self.assertListEqual(list1=list(form.fields.keys()), list2=self._feedback_form_all_the_required_fields_keys(user_is_logged_in=True))
-                self.assert_form_text_field(form=form)
+                self._assert_form_text_field(form=form)
 
             @only_on_sites_with_login
             def test_user_cannot_submit_form_without_all_the_required_fields(self):

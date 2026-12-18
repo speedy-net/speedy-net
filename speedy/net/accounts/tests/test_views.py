@@ -86,29 +86,7 @@ if (django_settings.TESTS):
             """
             page_url = '/edit-profile/delete-account/'
 
-            def set_up(self):
-                """
-                Creates an active test user, logs them in, and verifies the initial models/email counts.
-                """
-                super().set_up()
-                self.user = ActiveUserFactory()
-                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                self.assert_models_count(
-                    entity_count=1,
-                    user_count=1,
-                    user_email_address_count=1,
-                    confirmed_email_address_count=1,
-                    unconfirmed_email_address_count=0,
-                )
-                self.assert_user_email_addresses_count(
-                    user=self.user,
-                    user_email_addresses_count=1,
-                    user_primary_email_addresses_count=1,
-                    user_confirmed_email_addresses_count=1,
-                    user_unconfirmed_email_addresses_count=0,
-                )
-
-            def assert_user_is_not_deleted(self, user, user_is_active):
+            def _assert_user_is_not_deleted(self, user, user_is_active):
                 """
                 Assert the user is not deleted, has the expected active state on Speedy Net, is inactive on Speedy Match, and still has one confirmed email address.
 
@@ -151,7 +129,7 @@ if (django_settings.TESTS):
                     user_unconfirmed_email_addresses_count=0,
                 )
 
-            def assert_user_is_deleted(self, user):
+            def _assert_user_is_deleted(self, user):
                 """
                 Assert the user is deleted, inactive on both sites, has the Speedy Net deleted user name and no email addresses.
 
@@ -186,7 +164,7 @@ if (django_settings.TESTS):
                     user_unconfirmed_email_addresses_count=0,
                 )
 
-            def assert_user_is_logged_out(self):
+            def _assert_user_is_logged_out(self):
                 """
                 Assert the user is logged out: the delete account page redirects to login and the home page shows the main page.
                 """
@@ -196,7 +174,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertTemplateUsed(response=r, template_name='main/main_page.html')
 
-            def assert_user_is_logged_in(self, user, user_is_active):
+            def _assert_user_is_logged_in(self, user, user_is_active):
                 """
                 Assert the user is logged in: the delete account page returns 403 if active or is shown if inactive, and the home page redirects accordingly.
 
@@ -216,6 +194,28 @@ if (django_settings.TESTS):
                     self.assertRedirects(response=r, expected_url='/{}/'.format(user.slug), status_code=302, target_status_code=200, fetch_redirect_response=False)
                 else:
                     self.assertRedirects(response=r, expected_url='/welcome/', status_code=302, target_status_code=200, fetch_redirect_response=False)
+
+            def set_up(self):
+                """
+                Creates an active test user, logs them in, and verifies the initial models/email counts.
+                """
+                super().set_up()
+                self.user = ActiveUserFactory()
+                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+                self.assert_models_count(
+                    entity_count=1,
+                    user_count=1,
+                    user_email_address_count=1,
+                    confirmed_email_address_count=1,
+                    unconfirmed_email_address_count=0,
+                )
+                self.assert_user_email_addresses_count(
+                    user=self.user,
+                    user_email_addresses_count=1,
+                    user_primary_email_addresses_count=1,
+                    user_confirmed_email_addresses_count=1,
+                    user_unconfirmed_email_addresses_count=0,
+                )
 
             def test_translations(self):
                 """
@@ -316,7 +316,7 @@ if (django_settings.TESTS):
                 Verify an inactive user can delete their account with the correct password and confirmation text, and is then logged out.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'password': tests_settings.USER_PASSWORD,
                     'delete_my_account_text': self._yes_delete_my_account_text,
@@ -324,14 +324,14 @@ if (django_settings.TESTS):
                 r = self.client.post(path=self.page_url, data=data)
                 self.assertRedirects(response=r, expected_url='/', status_code=302, target_status_code=200)
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_deleted(user=self.user)
-                self.assert_user_is_logged_out()
+                self._assert_user_is_deleted(user=self.user)
+                self._assert_user_is_logged_out()
 
             def test_active_user_cannot_delete_his_account(self):
                 """
                 Verify an active user gets a 403 response and their account is not deleted, even with correct credentials.
                 """
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=True)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=True)
                 data = {
                     'password': tests_settings.USER_PASSWORD,
                     'delete_my_account_text': self._yes_delete_my_account_text,
@@ -339,15 +339,15 @@ if (django_settings.TESTS):
                 r = self.client.post(path=self.page_url, data=data)
                 self.assertEqual(first=r.status_code, second=403)
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=True)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=True)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=True)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=True)
 
             def test_inactive_user_cannot_delete_his_account_using_incorrect_password(self):
                 """
                 Verify account deletion fails with the form error for an incorrect password.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'password': 'wrong password!!',
                     'delete_my_account_text': self._yes_delete_my_account_text,
@@ -356,15 +356,15 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._invalid_password_errors_dict())
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
             def test_inactive_user_cannot_delete_his_account_using_incorrect_delete_my_account_text(self):
                 """
                 Verify account deletion fails with the form error for an incorrect confirmation text.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'password': tests_settings.USER_PASSWORD,
                     'delete_my_account_text': 'wrong text!!',
@@ -373,15 +373,15 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._invalid_delete_my_account_text_errors_dict_by_gender(gender=self.user.get_gender()))
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
             def test_inactive_user_cannot_delete_his_account_using_incorrect_password_and_delete_my_account_text(self):
                 """
                 Verify account deletion fails with the form error for both an incorrect password and confirmation text.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'password': 'wrong password!!',
                     'delete_my_account_text': 'wrong text!!',
@@ -390,15 +390,15 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._invalid_password_and_delete_my_account_text_errors_dict_by_gender(gender=self.user.get_gender()))
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
             def test_inactive_user_cannot_delete_his_account_without_password(self):
                 """
                 Verify account deletion fails with the form error when the password is missing.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'delete_my_account_text': self._yes_delete_my_account_text,
                 }
@@ -406,15 +406,15 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._password_is_required_errors_dict())
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
             def test_inactive_user_cannot_delete_his_account_without_delete_my_account_text(self):
                 """
                 Verify account deletion fails with the form error when the confirmation text is missing.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {
                     'password': tests_settings.USER_PASSWORD,
                 }
@@ -422,22 +422,22 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._delete_my_account_text_is_required_errors_dict())
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
             def test_inactive_user_cannot_delete_his_account_without_password_and_delete_my_account_text(self):
                 """
                 Verify account deletion fails with the form errors when both the password and confirmation text are missing.
                 """
                 self.user.speedy_net_profile.deactivate()
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
                 data = {}
                 r = self.client.post(path=self.page_url, data=data)
                 self.assertEqual(first=r.status_code, second=200)
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._delete_account_form_all_the_required_fields_are_required_errors_dict())
                 self.user = User.objects.get(pk=self.user.pk)
-                self.assert_user_is_not_deleted(user=self.user, user_is_active=False)
-                self.assert_user_is_logged_in(user=self.user, user_is_active=False)
+                self._assert_user_is_not_deleted(user=self.user, user_is_active=False)
+                self._assert_user_is_logged_in(user=self.user, user_is_active=False)
 
 
         @only_on_speedy_net
