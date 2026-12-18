@@ -33,6 +33,20 @@ if (django_settings.TESTS):
                 self.assertIn(member="<h1>{}</h1>".format(escape(text=self._permission_denied_h1)), container=r.content.decode())
                 self.assertIn(member=self._speedy_is_sorry_but_this_page_is_private_alert, container=r.content.decode())
 
+            def _assert_admin_has_access_and_return_r(self):
+                """
+                Asserts that the admin (superuser/staff) user can access the page, without the permission-denied heading or alert, and returns the response.
+
+                :return: The HTTP response of the page.
+                :rtype: django.http.HttpResponse
+                """
+                self.client.login(username=self.user_3.slug, password=tests_settings.USER_PASSWORD)
+                r = self.client.get(path=self.page_url)
+                self.assertEqual(first=r.status_code, second=200)
+                self.assertNotIn(member="<h1>{}</h1>".format(escape(text=self._permission_denied_h1)), container=r.content.decode())
+                self.assertNotIn(member=self._speedy_is_sorry_but_this_page_is_private_alert, container=r.content.decode())
+                return r
+
             def get_page_url(self):
                 """
                 Not implemented in this mixin - must be overridden by subclasses to return the page URL under test.
@@ -75,20 +89,6 @@ if (django_settings.TESTS):
                 r = self.client.get(path=self.page_url)
                 self._assert_permission_denied(r=r)
 
-            def test_admin_has_access(self):
-                """
-                Asserts that the admin (superuser/staff) user can access the page, without the permission-denied heading or alert, and returns the response.
-
-                :return: The HTTP response of the page.
-                :rtype: django.http.HttpResponse
-                """
-                self.client.login(username=self.user_3.slug, password=tests_settings.USER_PASSWORD)
-                r = self.client.get(path=self.page_url)
-                self.assertEqual(first=r.status_code, second=200)
-                self.assertNotIn(member="<h1>{}</h1>".format(escape(text=self._permission_denied_h1)), container=r.content.decode())
-                self.assertNotIn(member=self._speedy_is_sorry_but_this_page_is_private_alert, container=r.content.decode())
-                return r
-
 
         class AdminMainPageViewTestCaseMixin(AdminViewBaseMixin, TestCaseMixin):
             """
@@ -119,7 +119,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and it contains both the Speedy Net and Speedy Match profile-list links.
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 self.assertIn(member=escape(text=self._speedy_net_profiles), container=r.content.decode())
                 self.assertIn(member=escape(text=self._speedy_match_profiles), container=r.content.decode())
 
@@ -261,7 +261,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and all three users appear by first name and name; on Speedy Net the full name also appears, while on Speedy Match it does not; ids never appear, and no "other"-language markers appear in the response.
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 for user in [self.user_1, self.user_2, self.user_3]:
                     self.assertIn(member=escape(text=user.first_name), container=r.content.decode())
                     self.assertIn(member=escape(text=user.name), container=r.content.decode())
@@ -412,7 +412,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and all three users appear by first name, name and id; on Speedy Net the full name also appears (and no language markers appear), while on Speedy Match the full name does not appear (and a language marker appears once per user, i.e. three times).
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 for user in [self.user_1, self.user_2, self.user_3]:
                     self.assertIn(member=escape(text=user.first_name), container=r.content.decode())
                     self.assertIn(member=escape(text=user.name), container=r.content.decode())
@@ -568,7 +568,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and user_1's first name, name and id appear; on Speedy Net the full name also appears (and no language markers appear), while on Speedy Match the full name does not appear (and exactly one language marker appears).
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 user = self.user_1
                 self.assertIn(member=escape(text=user.first_name), container=r.content.decode())
                 self.assertIn(member=escape(text=user.name), container=r.content.decode())

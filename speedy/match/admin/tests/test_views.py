@@ -74,7 +74,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and only same-language users (user_1, user_2, user_3) appear by first name and name (but not full name or id), while other-language users (user_4, user_5) do not appear at all.
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 for user in [self.user_1, self.user_2, self.user_3]:
                     self.assertIn(member=escape(text=user.first_name), container=r.content.decode())
                     self.assertIn(member=escape(text=user.name), container=r.content.decode())
@@ -225,7 +225,7 @@ if (django_settings.TESTS):
                 """
                 Asserts the admin can access the page and all users (user_1 through user_5), regardless of language, appear in it by first name and name (but not full name or id).
                 """
-                r = super().test_admin_has_access()
+                r = self._assert_admin_has_access_and_return_r()
                 for user in [self.user_1, self.user_2, self.user_3, self.user_4, self.user_5]:
                     self.assertIn(member=escape(text=user.first_name), container=r.content.decode())
                     self.assertIn(member=escape(text=user.name), container=r.content.decode())
