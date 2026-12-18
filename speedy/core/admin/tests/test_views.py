@@ -22,15 +22,7 @@ if (django_settings.TESTS):
             Base mixin for testing admin-only views: sets up three users (two regular, one admin/superuser) and asserts access is denied to visitors and regular users, but granted to the admin.
             """
 
-            def get_page_url(self):
-                """
-                Not implemented in this mixin - must be overridden by subclasses to return the page URL under test.
-
-                :raises NotImplementedError: Always, since this method must be overridden by subclasses.
-                """
-                raise NotImplementedError("get_page_url must be defined in classes inherited from AdminViewBaseMixin.")
-
-            def assert_permission_denied(self, r):
+            def _assert_permission_denied(self, r):
                 """
                 Asserts the given response denies permission to the page (status code 403, containing the "Permission Denied" heading and the private-page alert).
 
@@ -40,6 +32,14 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=403)
                 self.assertIn(member="<h1>{}</h1>".format(escape(text=self._permission_denied_h1)), container=r.content.decode())
                 self.assertIn(member=self._speedy_is_sorry_but_this_page_is_private_alert, container=r.content.decode())
+
+            def get_page_url(self):
+                """
+                Not implemented in this mixin - must be overridden by subclasses to return the page URL under test.
+
+                :raises NotImplementedError: Always, since this method must be overridden by subclasses.
+                """
+                raise NotImplementedError("get_page_url must be defined in classes inherited from AdminViewBaseMixin.")
 
             def set_up(self):
                 """
@@ -57,7 +57,7 @@ if (django_settings.TESTS):
                 """
                 self.client.logout()
                 r = self.client.get(path=self.page_url)
-                self.assert_permission_denied(r=r)
+                self._assert_permission_denied(r=r)
 
             def test_user_1_has_no_access(self):
                 """
@@ -65,7 +65,7 @@ if (django_settings.TESTS):
                 """
                 self.client.login(username=self.user_1.slug, password=tests_settings.USER_PASSWORD)
                 r = self.client.get(path=self.page_url)
-                self.assert_permission_denied(r=r)
+                self._assert_permission_denied(r=r)
 
             def test_user_2_has_no_access(self):
                 """
@@ -73,7 +73,7 @@ if (django_settings.TESTS):
                 """
                 self.client.login(username=self.user_2.slug, password=tests_settings.USER_PASSWORD)
                 r = self.client.get(path=self.page_url)
-                self.assert_permission_denied(r=r)
+                self._assert_permission_denied(r=r)
 
             def test_admin_has_access(self):
                 """
@@ -95,16 +95,7 @@ if (django_settings.TESTS):
             Tests the admin main page view, asserting it links to both the Speedy Net and Speedy Match profile lists.
             """
 
-            def get_page_url(self):
-                """
-                Returns the admin main page URL.
-
-                :return: The page URL.
-                :rtype: str
-                """
-                return '/admin/'
-
-            def assert_permission_denied(self, r):
+            def _assert_permission_denied(self, r):
                 """
                 Asserts the given response redirects to the admin login page, without the Speedy Net or Speedy Match profile-list links.
 
@@ -114,6 +105,15 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url='/admin/login/?next={}'.format(self.page_url), status_code=302, target_status_code=200)
                 self.assertNotIn(member=escape(text=self._speedy_net_profiles), container=r.content.decode())
                 self.assertNotIn(member=escape(text=self._speedy_match_profiles), container=r.content.decode())
+
+            def get_page_url(self):
+                """
+                Returns the admin main page URL.
+
+                :return: The page URL.
+                :rtype: str
+                """
+                return '/admin/'
 
             def test_admin_has_access(self):
                 """
