@@ -483,7 +483,7 @@ if (django_settings.TESTS):
                 """
                 return '/contact/report/entity/{}/'.format(self.other_user.slug)
 
-            def test_404(self):
+            def test_report_entity_with_nonexistent_slug_returns_404(self):
                 """
                 Asserts requesting the report-entity page with a nonexistent slug returns a 404 response.
                 """
@@ -633,7 +633,7 @@ if (django_settings.TESTS):
                 """
                 return '/contact/report/file/{}/'.format(self.file.pk)
 
-            def test_404(self):
+            def test_report_file_with_nonexistent_file_id_returns_404(self):
                 """
                 Asserts requesting the report-file page with a nonexistent file id returns a 404 response.
                 """
