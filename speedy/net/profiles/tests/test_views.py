@@ -61,9 +61,9 @@ if (django_settings.TESTS):
                 r = self.client.get(path='/look-at-me')
                 self.assertRedirects(response=r, expected_url='/look-at-me/', status_code=301, target_status_code=200)
 
-            def test_user_slug_doesnt_exist_returns_404(self):
+            def test_nonexistent_user_slug_returns_404(self):
                 """
-                Verify a non-existent user slug returns a 404 response.
+                Verify a nonexistent user slug returns a 404 response.
                 """
                 r = self.client.get(path='/l-o-o-k_a_t_m-e-1/')
                 self.assertEqual(first=r.status_code, second=404)

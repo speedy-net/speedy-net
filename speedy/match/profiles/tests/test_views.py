@@ -24,9 +24,9 @@ if (django_settings.TESTS):
                 r = self.client.get(path='/l-o-o-k_a_t_m-e/')
                 self.assertRedirects(response=r, expected_url='/login/?next=/l-o-o-k_a_t_m-e/', status_code=302, target_status_code=200)
 
-            def test_redirect_to_login_user_slug_doesnt_exist(self):
+            def test_redirect_to_login_nonexistent_user_slug(self):
                 """
-                Asserts an anonymous visitor requesting a profile page with a non-existent slug is still redirected to the login page, before any "user not found" check occurs.
+                Asserts an anonymous visitor requesting a profile page with a nonexistent slug is still redirected to the login page, before any "user not found" check occurs.
                 """
                 r = self.client.get(path='/l-o-o-k_a_t_m-e-1/')
                 self.assertRedirects(response=r, expected_url='/login/?next=/l-o-o-k_a_t_m-e-1/', status_code=302, target_status_code=200)
