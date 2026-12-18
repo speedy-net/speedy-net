@@ -63,7 +63,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.likes_to_user.count(), second=likes_to_user)
                 self.assertEqual(first=user.speedy_match_profile.likes_to_user_count, second=likes_to_user)
 
-            def test_set_up(self):
+            def test_initial_like_counters_are_correct(self):
                 """
                 Asserts the initial like counters created by set_up are correct for user_1 and user_2.
                 """
@@ -95,7 +95,7 @@ if (django_settings.TESTS):
                 self.assert_counters(user=self.user_1, likes_from_user=2, likes_to_user=1)
                 self.assert_counters(user=self.user_2, likes_from_user=1, likes_to_user=2)
 
-            def test_if_user2_blocked_user1_like_isnt_removed(self):
+            def test_if_user2_blocked_user1_like_is_not_removed(self):
                 """
                 Asserts that when user_2 blocks user_1, the like from user_1 to user_2 is unaffected, and remains unaffected after unblocking.
                 """
@@ -339,7 +339,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=len(mail.outbox), second=1)
                 self.assertEqual(first=mail.outbox[0].subject, second=self._someone_likes_you_on_speedy_match_subject_dict_by_gender[self.user_2.get_gender()])
 
-            def test_user_doesnt_get_notified_on_like(self):
+            def test_user_does_not_get_notified_on_like(self):
                 """
                 Asserts that when user_2 likes user_1 (who has disabled notify_on_like), no email is sent.
                 """

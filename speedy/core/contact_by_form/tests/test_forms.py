@@ -58,7 +58,7 @@ if (django_settings.TESTS):
                 self.assertDictEqual(d1=form.errors, d2=self._feedback_form_all_the_required_fields_are_required_errors_dict(user_is_logged_in=False))
 
             @only_on_sites_with_login
-            def test_feedback_form_for_user_doesnt_require_name_and_email(self):
+            def test_feedback_form_for_user_does_not_require_name_and_email(self):
                 """
                 Asserts that for a logged-in user sender, the form only includes the text field (no sender_name/sender_email/no_bots), and the text field is required.
                 """

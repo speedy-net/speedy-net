@@ -381,7 +381,7 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_can_submit_the_form_and_other_user_gets_notified_on_message(text="a" * 50000)
 
-            def test_user_can_submit_the_form_and_other_user_doesnt_get_notified_on_message(self):
+            def test_user_can_submit_the_form_and_other_user_does_not_get_notified_on_message(self):
                 """
                 Asserts submitting the compose form creates the message and private chat but sends no notification email when the recipient has message notifications turned off.
                 """

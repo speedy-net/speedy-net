@@ -68,7 +68,7 @@ if (django_settings.TESTS):
                 r = self.client.get(path='/l-o-o-k_a_t_m-e-1/')
                 self.assertEqual(first=r.status_code, second=404)
 
-            def test_user_slug_with_invalid_characters_doesnt_work(self):
+            def test_user_slug_with_invalid_characters_does_not_work(self):
                 """
                 Verify slugs containing invalid characters return a 404 response.
                 """

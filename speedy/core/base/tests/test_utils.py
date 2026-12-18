@@ -30,7 +30,7 @@ if (django_settings.TESTS):
         Tests normalize_slug(), in English.
         """
 
-        def test_normalize_none(self):
+        def test_normalize_slug_with_none_raises_attribute_error(self):
             """
             Tests that normalize_slug() raises an AttributeError when called with None.
             """
@@ -110,7 +110,7 @@ if (django_settings.TESTS):
         Tests normalize_username(), in English.
         """
 
-        def test_normalize_none(self):
+        def test_normalize_username_with_none_raises_attribute_error(self):
             """
             Tests that normalize_username() raises an AttributeError when called with None.
             """
@@ -392,7 +392,7 @@ if (django_settings.TESTS):
             Mixin providing a shared assertion that timesince() returns an empty string when the given date equals now.
             """
 
-            def test_timesince(self):
+            def test_timesince_returns_empty_string_when_date_equals_now(self):
                 """
                 Tests that timesince() returns an empty string when the given date equals now.
                 """

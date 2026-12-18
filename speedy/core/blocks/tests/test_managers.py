@@ -29,7 +29,7 @@ if (django_settings.TESTS):
                 self.user = ActiveUserFactory()
                 self.other_user = ActiveUserFactory()
 
-            def test_block(self):
+            def test_block_creates_block_instance(self):
                 """
                 Asserts blocking an entity creates a Block instance with the expected blocker and blocked ids.
                 """
@@ -39,7 +39,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=block.blocker_id, second=self.user.id)
                 self.assertEqual(first=block.blocked_id, second=self.other_user.id)
 
-            def test_existing_block(self):
+            def test_blocking_already_blocked_entity_returns_existing_block(self):
                 """
                 Asserts blocking an already-blocked entity returns the existing Block instance instead of creating a new one.
                 """
@@ -49,7 +49,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=Block.objects.count(), second=1)
                 self.assertEqual(first=block, second=block2)
 
-            def test_unblock(self):
+            def test_unblock_removes_block_and_is_noop_if_no_block_exists(self):
                 """
                 Asserts unblocking removes the Block instance, and is a no-op if no block exists.
                 """

@@ -42,7 +42,7 @@ if (django_settings.TESTS):
                 user.save_user_and_profile()
                 return user
 
-            def test_id_length(self):
+            def test_chat_id_length(self):
                 """
                 Asserts a newly created chat's id has a length of 20 characters.
                 """

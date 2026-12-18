@@ -64,14 +64,14 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.friends.count(), second=friends)
                 self.assertEqual(first=user.speedy_net_profile.all_friends_count, second=friends)
 
-            def test_set_up(self):
+            def test_initial_counters_are_correct(self):
                 """
                 Asserts the initial counters set up in set_up are as expected: user_1 has one received request, one sent request and one friend; user_2 has none.
                 """
                 self.assert_counters(user=self.user_1, received_friendship_requests=1, sent_friendship_requests=1, friends=1)
                 self.assert_counters(user=self.user_2, received_friendship_requests=0, sent_friendship_requests=0, friends=0)
 
-            def test_delete_users(self):
+            def test_deleting_users_resets_counters_and_new_friendships_update_them(self):
                 """
                 Asserts deleting all users except user_1 resets user_1's counters to zero, and new friendships (in both directions) correctly update the friends counter afterwards.
                 """
@@ -184,7 +184,7 @@ if (django_settings.TESTS):
                 sleep(0.01)
                 self.user_2.profile.update_last_visit()
 
-            def test_site_friends_list(self):
+            def test_site_friends_and_speedy_net_friends_lists(self):
                 """
                 Asserts site_friends and speedy_net_friends only include friendships where the user is the "to user", are ordered by the friend's last visit (most recent first), and on Speedy Match site_friends only includes friends who match (excludes blocked relationship status matches), while speedy_net_friends always includes all Speedy Net friends.
                 """

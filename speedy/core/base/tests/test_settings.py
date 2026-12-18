@@ -40,7 +40,7 @@ if (django_settings.TESTS):
             self.assertIs(expr1=django_settings.LOGIN_ENABLED, expr2=(django_settings.SITE_ID in django_settings.SITES_WITH_LOGIN))
             self.assertIs(expr1=django_settings.LOGIN_ENABLED, expr2={django_settings.SPEEDY_NET_SITE_ID: True, django_settings.SPEEDY_MATCH_SITE_ID: True, django_settings.SPEEDY_COMPOSER_SITE_ID: False, django_settings.SPEEDY_MAIL_SOFTWARE_SITE_ID: False}[self.site.id])
 
-        def test_languages(self):
+        def test_languages_match_expected_codes_and_order_per_site(self):
             """
             Tests that django_settings.LANGUAGES contains the expected list of language codes, in the expected order and count, for each of the four sites.
             """

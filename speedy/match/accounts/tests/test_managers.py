@@ -40,13 +40,13 @@ if (django_settings.TESTS):
                 self.user_4 = ActiveUserFactory(gender=User.GENDER_MALE)
                 self.user_5 = ActiveUserFactory(gender=User.GENDER_OTHER)
 
-            def test_set_up(self):
+            def test_five_users_are_created_correctly(self):
                 """
                 Asserts the 5 users were created correctly.
                 """
                 self.assertEqual(first=User.objects.count(), second=5)
 
-            def test_blocked_users_dont_appear_in_matches_list(self):
+            def test_blocked_users_do_not_appear_in_matches_list(self):
                 """
                 Test that blocked and blocking users don't appear in matches list.
                 """
@@ -108,13 +108,13 @@ if (django_settings.TESTS):
                 self.user_4 = ActiveUserFactory(gender=User.GENDER_MALE)
                 self.user_5 = ActiveUserFactory(gender=User.GENDER_OTHER)
 
-            def test_set_up(self):
+            def test_five_users_are_created_correctly(self):
                 """
                 Asserts the 5 users were created correctly.
                 """
                 self.assertEqual(first=User.objects.count(), second=5)
 
-            def test_gender_doesnt_match_profile_in_matches_list(self):
+            def test_gender_does_not_match_profile_in_matches_list(self):
                 """
                 Test that users with non-matching genders don't appear in matches list.
                 """
@@ -469,7 +469,7 @@ if (django_settings.TESTS):
                 elapsed_time = formats.number_format(value=self.get_elapsed_time(stop=True), decimal_pos=6)
                 print("{}::Tested with {} users. Test took {}s.".format(self.id(), User.objects.count(), elapsed_time))
 
-            def test_photo_not_visible_doesnt_match_profile_in_matches_list(self):
+            def test_photo_not_visible_does_not_match_profile_in_matches_list(self):
                 """
                 Test that users with invisible photos don't appear in matches list, but their matches are not affected.
                 """

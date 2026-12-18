@@ -2612,7 +2612,7 @@ if (django_settings.TESTS):
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._please_enter_a_correct_username_and_password_errors_dict())
                 self.assert_me_url_redirects_to_login_url()
 
-            def test_visitor_cannot_login_using_non_existent_username_and_invalid_password_1(self):
+            def test_visitor_cannot_login_using_nonexistent_username_and_invalid_password_1(self):
                 """
                 Asserts login fails with a non-existent username and a too-short password.
                 """
@@ -2627,7 +2627,7 @@ if (django_settings.TESTS):
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._please_enter_a_correct_username_and_password_errors_dict())
                 self.assert_me_url_redirects_to_login_url()
 
-            def test_visitor_cannot_login_using_non_existent_username_and_invalid_password_2(self):
+            def test_visitor_cannot_login_using_nonexistent_username_and_invalid_password_2(self):
                 """
                 Asserts login fails with a too-short, non-existent username and a too-short password.
                 """
@@ -2642,7 +2642,7 @@ if (django_settings.TESTS):
                 self.assertDictEqual(d1=r.context['form'].errors, d2=self._please_enter_a_correct_username_and_password_errors_dict())
                 self.assert_me_url_redirects_to_login_url()
 
-            def test_visitor_cannot_login_using_non_existent_username_and_invalid_password_3(self):
+            def test_visitor_cannot_login_using_nonexistent_username_and_invalid_password_3(self):
                 """
                 Asserts login fails with a non-existent username and a too-short password with too few unique characters.
                 """
@@ -4180,7 +4180,7 @@ if (django_settings.TESTS):
                 self.assertIs(expr1=user.check_password(raw_password=tests_settings.USER_PASSWORD), expr2=True)
                 self.assertIs(expr1=user.check_password(raw_password=new_password), expr2=False)
 
-            def test_passwords_dont_match(self):
+            def test_passwords_do_not_match(self):
                 """
                 Asserts changing the password fails when the two new password fields don't match, and the password is unchanged.
                 """
@@ -6088,7 +6088,7 @@ if (django_settings.TESTS):
                     django_settings.SPEEDY_MATCH_SITE_ID: self._password_reset_on_speedy_match_subject,
                 }[self.site.id])
 
-            def test_visitor_cannot_reset_password_if_account_is_deleted_and_doesnt_have_usable_password(self):
+            def test_visitor_cannot_reset_password_if_account_is_deleted_and_does_not_have_usable_password(self):
                 """
                 Asserts no password reset email is sent when requesting a reset for a deleted account without a usable password.
                 """

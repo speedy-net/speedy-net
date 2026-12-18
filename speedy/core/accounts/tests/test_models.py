@@ -406,7 +406,7 @@ if (django_settings.TESTS):
                     entity.save()
                 self.assertDictEqual(d1=dict(cm.exception), d2=self._username_must_start_with_4_or_more_letters_errors_dict(model=Entity, slug_fail=True, username_fail=True))
 
-            def test_slug_and_username_dont_match_but_valid(self):
+            def test_slug_and_username_do_not_match_but_valid(self):
                 """
                 Asserts that a valid slug and valid username that don't parse to the same value raise a ValidationError for mismatch.
                 """
@@ -415,7 +415,7 @@ if (django_settings.TESTS):
                     entity.save()
                 self.assertDictEqual(d1=dict(cm.exception), d2=self._slug_does_not_parse_to_username_errors_dict(model=Entity))
 
-            def test_slug_and_username_dont_match_and_invalid(self):
+            def test_slug_and_username_do_not_match_and_invalid(self):
                 """
                 Asserts that a slug and username that are both invalid and don't match each other raise a ValidationError for the username not starting with 4 or more letters.
                 """
@@ -731,7 +731,7 @@ if (django_settings.TESTS):
                     reserved_username.save()
                 self.assertIn(member=self._value_too_long_for_type_character_varying_255_error_message, container=str(cm.exception))
 
-            def test_slug_and_username_dont_match_1(self):
+            def test_slug_and_username_do_not_match_1(self):
                 """
                 Asserts that a valid slug and valid username that don't parse to the same value raise a ValidationError for mismatch.
                 """
@@ -740,7 +740,7 @@ if (django_settings.TESTS):
                     reserved_username.save()
                 self.assertDictEqual(d1=dict(cm.exception), d2={'__all__': [self._slug_does_not_parse_to_username_error_message]})
 
-            def test_slug_and_username_dont_match_2(self):
+            def test_slug_and_username_do_not_match_2(self):
                 """
                 Asserts that a slug and username that don't parse to the same value raise a ValidationError for mismatch, even when both would individually be valid for reserved usernames.
                 """
@@ -1448,7 +1448,7 @@ if (django_settings.TESTS):
                 UserEmailAddressFactory(user=user, is_confirmed=True)
                 self.assertIs(expr1=user.has_confirmed_email, expr2=True)
 
-            def test_user_id_length(self):
+            def test_new_user_id_length(self):
                 """
                 Asserts that a newly created user has a 15-character id.
                 """
@@ -1657,7 +1657,7 @@ if (django_settings.TESTS):
                     user.save_user_and_profile()
                 self.assertDictEqual(d1=dict(cm.exception), d2=self._username_must_start_with_4_or_more_letters_errors_dict(model=User, slug_fail=True, username_fail=True))
 
-            def test_slug_and_username_dont_match_but_valid(self):
+            def test_slug_and_username_do_not_match_but_valid(self):
                 """
                 Asserts that a valid slug and valid username that don't parse to the same value raise a ValidationError for mismatch.
                 """
@@ -1666,7 +1666,7 @@ if (django_settings.TESTS):
                     user.save_user_and_profile()
                 self.assertDictEqual(d1=dict(cm.exception), d2=self._slug_does_not_parse_to_username_errors_dict(model=User))
 
-            def test_slug_and_username_dont_match_and_invalid(self):
+            def test_slug_and_username_do_not_match_and_invalid(self):
                 """
                 Asserts that a slug and username that are both invalid and don't match each other raise a ValidationError for the username not starting with 4 or more letters.
                 """
@@ -1787,25 +1787,25 @@ if (django_settings.TESTS):
                 self.assertIs(expr1=user.check_password(raw_password=tests_settings.USER_PASSWORD), expr2=True)
                 self.assertIs(expr1=user.check_password(raw_password=new_password), expr2=False)
 
-            def test_check_password_skip_password_hash_upgrade_if_doesnt_pass_password_validators_1(self):
+            def test_check_password_skip_password_hash_upgrade_if_does_not_pass_password_validators_1(self):
                 """
                 Runs the hash-upgrade-skip test with 160000 iterations for a password that doesn't pass validators.
                 """
                 self.run_test_check_password_skip_password_hash_upgrade_if_doesnt_pass_password_validators(iterations=160000)
 
-            def test_check_password_skip_password_hash_upgrade_if_doesnt_pass_password_validators_2(self):
+            def test_check_password_skip_password_hash_upgrade_if_does_not_pass_password_validators_2(self):
                 """
                 Runs the hash-upgrade-skip test with 36000 iterations for a password that doesn't pass validators.
                 """
                 self.run_test_check_password_skip_password_hash_upgrade_if_doesnt_pass_password_validators(iterations=36000)
 
-            def test_check_password_doesnt_skip_password_hash_upgrade_if_passes_password_validators_1(self):
+            def test_check_password_does_not_skip_password_hash_upgrade_if_passes_password_validators_1(self):
                 """
                 Runs the hash-upgrade-doesn't-skip test with 160000 iterations for a password that passes validators.
                 """
                 self.run_test_check_password_doesnt_skip_password_hash_upgrade_if_passes_password_validators(iterations=160000)
 
-            def test_check_password_doesnt_skip_password_hash_upgrade_if_passes_password_validators_2(self):
+            def test_check_password_does_not_skip_password_hash_upgrade_if_passes_password_validators_2(self):
                 """
                 Runs the hash-upgrade-doesn't-skip test with 36000 iterations for a password that passes validators.
                 """
@@ -3628,7 +3628,7 @@ if (django_settings.TESTS):
                     unconfirmed_email_address_count=1,
                 )
 
-            def test_confirming_the_second_email_address_doesnt_make_it_primary(self):
+            def test_confirming_the_second_email_address_does_not_make_it_primary(self):
                 """
                 Asserts that confirming a user's second email address does not make it primary when the first email address is already confirmed and primary.
                 """

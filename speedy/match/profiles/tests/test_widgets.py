@@ -166,7 +166,7 @@ if (django_settings.TESTS):
                 widget = self.get_widget(widget_class=UserOnSpeedyNetWidget, viewer=self.user)
                 self.assertIs(expr1=widget.get_context_data()['is_active_and_there_is_no_block'], expr2=True)
 
-            def test_visitor(self):
+            def test_widget_is_empty_for_visitor(self):
                 """
                 Asserts the context data is negative and the widget is empty for a visitor.
                 """
@@ -182,7 +182,7 @@ if (django_settings.TESTS):
                 widget = self.get_widget(widget_class=UserOnSpeedyNetWidget, viewer=self.viewer, user=user)
                 self.assertIs(expr1=widget.get_context_data()['is_active_and_there_is_no_block'], expr2=False)
 
-            def test_blocked_user(self):
+            def test_widget_is_empty_when_viewer_and_user_are_blocked(self):
                 """
                 Asserts the context data is negative and the widget is empty when there is a block between the viewer and the user.
                 """

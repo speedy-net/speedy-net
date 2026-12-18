@@ -2064,7 +2064,7 @@ if (django_settings.TESTS):
                 self.assertIs(expr1=form.is_valid(), expr2=False)
                 self.assertDictEqual(d1=form.errors, d2=self._invalid_password_errors_dict())
 
-            def test_correct_password(self):
+            def test_form_is_valid_with_correct_password(self):
                 """
                 Verify the form is valid when submitted with the correct password.
                 """

@@ -17,7 +17,7 @@ if (django_settings.TESTS):
             Tests speedy.core.accounts.utils.normalize_email, run only once (in English) since it is language-independent.
             """
 
-            def test_normalize_none(self):
+            def test_normalize_email_with_none_returns_empty_string(self):
                 """
                 Asserts that normalizing None returns an empty string.
                 """

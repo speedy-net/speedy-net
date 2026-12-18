@@ -47,7 +47,7 @@ if (django_settings.TESTS):
                 self.chat_4_7 = ChatFactory(ent1=self.user_4, ent2=self.user_7)
                 sleep(0.001)
 
-            def test_chats(self):
+            def test_chats_returns_only_user_chats_ordered_by_most_recently_updated(self):
                 """
                 Asserts chats() returns, for each of several users, exactly the chats they participate in, ordered most-recently-updated first.
                 """
@@ -88,7 +88,7 @@ if (django_settings.TESTS):
                 """
                 Chat.objects.group_chat_with(self.user_1, self.user_2, self.user_3)
 
-            def test_mark_read(self):
+            def test_mark_read_creates_single_read_mark(self):
                 """
                 Asserts chat.mark_read creates a single ReadMark for the given entity on the given chat.
                 """
@@ -156,7 +156,7 @@ if (django_settings.TESTS):
             Tests the ReadMarkManager.mark method, run only once (in English) since it is language-independent.
             """
 
-            def test_mark(self):
+            def test_mark_chat_as_read_creates_read_mark_then_updates_it(self):
                 """
                 Asserts that marking a chat as read for an entity creates a new read mark the first time, and updates (without recreating) the existing read mark's timestamp on a later call.
                 """

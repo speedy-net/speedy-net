@@ -20,7 +20,7 @@ if (django_settings.TESTS):
             Tests the MessageForm, run only once (in English) since it is language-independent.
             """
 
-            def test_form_to_chat_save(self):
+            def test_valid_message_form_saves_message_and_sets_last_message(self):
                 """
                 Asserts that a valid MessageForm bound to an existing chat is valid, and saving it creates a message with the given text, sender and chat, and sets it as the chat's last message.
                 """

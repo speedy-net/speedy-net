@@ -101,7 +101,7 @@ if (django_settings.TESTS):
                 """
                 self.assertIs(expr1=self.user.has_perm(perm='likes.unlike', obj=self.user), expr2=False)
 
-            def test_user_cannot_unlike_if_doesnt_like(self):
+            def test_user_cannot_unlike_if_does_not_like(self):
                 """
                 Asserts a user has no permission to unlike another user he doesn't currently like.
                 """

@@ -23,7 +23,7 @@ if (django_settings.TESTS):
             Tests the get_other_participant template tag, run only once (in English) since it is language-independent.
             """
 
-            def test_tag(self):
+            def test_get_other_participant_returns_other_user(self):
                 """
                 Asserts get_other_participant returns the other user when called for either participant of a private chat.
                 """
@@ -40,7 +40,7 @@ if (django_settings.TESTS):
             Tests the annotate_chats_with_read_marks template tag, run only once (in English) since it is language-independent.
             """
 
-            def test_tag(self):
+            def test_annotate_chats_with_read_marks_sets_is_unread(self):
                 """
                 Asserts annotate_chats_with_read_marks returns an empty string and sets is_unread correctly on five chats covering combinations of having messages and/or a read mark, including a chat with a new message sent after the read mark.
                 """
@@ -96,7 +96,7 @@ if (django_settings.TESTS):
             Tests the annotate_messages_with_read_marks template tag, run only once (in English) since it is language-independent.
             """
 
-            def test_tag(self):
+            def test_annotate_messages_with_read_marks_sets_is_unread(self):
                 """
                 Asserts annotate_messages_with_read_marks returns an empty string and marks messages as unread only when they were sent after the entity's read mark on their chat, checking both participants of the chat.
                 """
@@ -131,7 +131,7 @@ if (django_settings.TESTS):
             Tests the unread_chats_count template tag, run only once (in English) since it is language-independent.
             """
 
-            def test_tag(self):
+            def test_unread_chats_count_returns_correct_count(self):
                 """
                 Asserts unread_chats_count returns the correct count of unread chats for each of three users, given a set of messages sent across three chats between them.
                 """

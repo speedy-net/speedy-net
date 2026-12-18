@@ -101,7 +101,7 @@ if (django_settings.TESTS):
                 self.assertIs(expr1=form.is_valid(), expr2=False)
                 self.assertDictEqual(d1=form.errors, d2=self._invalid_delete_my_account_text_errors_dict_by_gender(gender=self.user.get_gender()))
 
-            def test_no_password(self):
+            def test_form_is_invalid_without_password(self):
                 """
                 Verify the form is invalid when the password is missing.
                 """

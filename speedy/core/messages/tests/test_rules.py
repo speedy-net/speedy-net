@@ -495,7 +495,7 @@ if (django_settings.TESTS):
                 self.user_1 = ActiveUserFactory()
                 self.user_2 = ActiveUserFactory()
 
-            def test_can_see_his_chats(self):
+            def test_user_can_view_his_own_chats_list(self):
                 """
                 Asserts a user can view his own list of chats.
                 """
@@ -525,7 +525,7 @@ if (django_settings.TESTS):
                 self.chat_1_2 = ChatFactory(ent1=self.user_1, ent2=self.user_2)
                 self.chat_1_3 = ChatFactory(ent1=self.user_1, ent2=self.user_3)
 
-            def test_can_read_his_chat(self):
+            def test_user_can_read_chat_he_participates_in(self):
                 """
                 Asserts a user can read a chat he participates in.
                 """

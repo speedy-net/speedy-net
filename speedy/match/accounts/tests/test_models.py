@@ -1186,7 +1186,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=user.speedy_match_profile.max_age_to_match, second=SpeedyMatchSiteProfile.settings.MAX_AGE_TO_MATCH_ALLOWED)
                 self.validate_all_user_values(user=user)
 
-            def test_default_user_factory_doesnt_have_confirmed_email(self):
+            def test_default_user_factory_does_not_have_confirmed_email(self):
                 """
                 Tests that a DefaultUserFactory user has no confirmed email and an inactive, empty-active-languages Speedy Match profile.
                 """
@@ -1827,7 +1827,7 @@ if (django_settings.TESTS):
                     self.assertEqual(first=rank_1, second=expected_rank)
                     self.assertEqual(first=rank_2, second=expected_rank)
 
-            def test_user_doesnt_match_self(self):
+            def test_user_does_not_match_self(self):
                 """
                 Tests that a user's matching rank with themselves is always 0, for every gender.
                 """
@@ -1839,7 +1839,7 @@ if (django_settings.TESTS):
                     rank = user.speedy_match_profile.get_matching_rank(other_profile=user.speedy_match_profile)
                     self.assertEqual(first=rank, second=0)
 
-            def test_gender_doesnt_match_profile(self):
+            def test_gender_does_not_match_profile(self):
                 """
                 Tests that two users both seeking a gender neither of them has get a matching rank of 0, in both directions.
                 """
@@ -1868,7 +1868,7 @@ if (django_settings.TESTS):
                 user_2.speedy_match_profile.gender_to_match = [User.GENDER_MALE]
                 self.run_test_matching_ranks(user_1=user_1, user_2=user_2, expected_rank_1=5, expected_rank_2=5)
 
-            def test_age_doesnt_match_profile(self):
+            def test_age_does_not_match_profile(self):
                 """
                 Tests that a user outside the other's min/max age-to-match range gets a matching rank of 0, in both directions.
                 """
@@ -1878,14 +1878,14 @@ if (django_settings.TESTS):
                 user_1.speedy_match_profile.max_age_to_match = 30
                 self.run_test_matching_ranks(user_1=user_1, user_2=user_2, expected_rank_1=0, expected_rank_2=0)
 
-            def test_height_doesnt_match_profile(self):
+            def test_height_does_not_match_profile(self):
                 """
                 Tests the height-matching rank with default min/max height-to-match settings.
                 """
                 self.run_test_height_doesnt_match_profile(with_override_settings=False)
 
             @override_settings(SPEEDY_MATCH_SITE_PROFILE_SETTINGS=get_django_settings_class_with_override_settings(django_settings_class=django_settings.SPEEDY_MATCH_SITE_PROFILE_SETTINGS, MIN_HEIGHT_TO_MATCH=tests_settings.OVERRIDE_SPEEDY_MATCH_SITE_PROFILE_SETTINGS.MIN_HEIGHT_TO_MATCH, MAX_HEIGHT_TO_MATCH=tests_settings.OVERRIDE_SPEEDY_MATCH_SITE_PROFILE_SETTINGS.MAX_HEIGHT_TO_MATCH))
-            def test_height_doesnt_match_profile_with_override_settings(self):
+            def test_height_does_not_match_profile_with_override_settings(self):
                 """
                 Tests the height-matching rank with overridden min/max height-to-match settings.
                 """
@@ -1909,7 +1909,7 @@ if (django_settings.TESTS):
                 self.assert_step_and_error_messages_ok(step=step, error_messages=error_messages)
                 self.run_test_matching_ranks(user_1=user_1, user_2=user_2, expected_rank_1=5, expected_rank_2=5)
 
-            def test_smoking_status_doesnt_match_profile(self):
+            def test_smoking_status_does_not_match_profile(self):
                 """
                 Tests that a smoking status rank of 0 for the other user's smoking status results in a matching rank of 0, in both directions.
                 """
@@ -1928,7 +1928,7 @@ if (django_settings.TESTS):
                 user_2.speedy_match_profile.relationship_status_match[str(User.RELATIONSHIP_STATUS_MARRIED)] = SpeedyMatchSiteProfile.RANK_0
                 self.run_test_matching_ranks(user_1=user_1, user_2=user_2, expected_rank_1=5, expected_rank_2=5)
 
-            def test_relationship_status_doesnt_match_profile(self):
+            def test_relationship_status_does_not_match_profile(self):
                 """
                 Tests that a relationship status rank of 0 for the other user's relationship status results in a matching rank of 0, in both directions.
                 """

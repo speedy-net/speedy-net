@@ -81,7 +81,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=len(mail.outbox), second=1)
                 self.assertEqual(first=mail.outbox[0].subject, second=self._someone_likes_you_on_speedy_match_subject_dict_by_gender[self.user_1.get_gender()])
 
-            def test_user_can_like_and_other_user_doesnt_get_notified_on_like(self):
+            def test_user_can_like_and_other_user_does_not_get_notified_on_like(self):
                 """
                 Asserts user_1 can like user_2, and when user_2 has disabled like notifications, no email is sent.
                 """
@@ -324,7 +324,7 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_can_unlike()
 
-            def test_user_cannot_unlike_if_doesnt_like(self):
+            def test_user_cannot_unlike_if_does_not_like(self):
                 """
                 Asserts a user cannot unlike a user he doesn't currently like; the view returns 403.
                 """
@@ -432,7 +432,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=self.client.get(path=self.from_url).status_code, second=302)
                 self.assertEqual(first=self.client.get(path=self.mutual_url).status_code, second=302)
 
-            def test_default_redirect(self):
+            def test_default_likes_url_redirects_to_people_i_like_page(self):
                 """
                 Asserts the default likes URL redirects to the "people I like" page.
                 """
