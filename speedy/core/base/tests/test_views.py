@@ -94,7 +94,7 @@ if (django_settings.TESTS):
             """
             A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state). The user is created and logged in by each test, and the tests are skipped on sites without login.
 
-            Test cases using this mixin must also inherit from `StaticBaseViewTestCaseMixin`, which defines `self.page_url` and `self.template_name`.
+            Used only through `StaticBaseViewTestCaseMixin`, which inherits from it on sites with login and defines `self.page_url` and `self.template_name`.
             """
 
             def _create_one_user_and_login(self):
@@ -140,9 +140,15 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
 
-    class StaticBaseViewTestCaseMixin(DisallowedUserAgentsTestCaseMixin, TestCaseMixin):
+    if (django_settings.LOGIN_ENABLED):
+        _static_base_view_test_case_mixin_bases = (DisallowedUserAgentsTestCaseMixin, UserStaticBaseViewTestCaseMixin, TestCaseMixin)
+    else:
+        _static_base_view_test_case_mixin_bases = (DisallowedUserAgentsTestCaseMixin, TestCaseMixin)
+
+
+    class StaticBaseViewTestCaseMixin(*_static_base_view_test_case_mixin_bases):
         """
-        A mixin for test cases of views which redirect non-canonical paths to the canonical path.
+        A mixin for test cases of views which redirect non-canonical paths to the canonical path. On sites with login it also includes the tests of UserStaticBaseViewTestCaseMixin.
 
         Test cases using this mixin must define `get_page_url` and `get_template_name`. Their results are stored in `self.page_url` and `self.template_name` in `set_up`.
         """

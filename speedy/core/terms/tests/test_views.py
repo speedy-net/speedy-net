@@ -7,11 +7,11 @@ if (django_settings.TESTS):
     if (django_settings.LOGIN_ENABLED):
         from speedy.core.base.test.models import SiteTestCase
         from speedy.core.base.test.decorators import only_on_sites_with_login
-        from speedy.core.base.tests.test_views import StaticBaseViewTestCaseMixin, UserStaticBaseViewTestCaseMixin
+        from speedy.core.base.tests.test_views import StaticBaseViewTestCaseMixin
 
 
         @only_on_sites_with_login
-        class TermsOfServiceViewOnlyEnglishTestCase(StaticBaseViewTestCaseMixin, UserStaticBaseViewTestCaseMixin, SiteTestCase):
+        class TermsOfServiceViewOnlyEnglishTestCase(StaticBaseViewTestCaseMixin, SiteTestCase):
             """
             Test the terms of service page view (English only, since the terms of service page doesn't depend on the language).
             """
