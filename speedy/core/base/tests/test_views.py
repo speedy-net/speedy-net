@@ -140,7 +140,6 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
 
-    if (django_settings.LOGIN_ENABLED):
         _static_base_view_test_case_mixin_bases = (DisallowedUserAgentsTestCaseMixin, UserStaticBaseViewTestCaseMixin, TestCaseMixin)
     else:
         _static_base_view_test_case_mixin_bases = (DisallowedUserAgentsTestCaseMixin, TestCaseMixin)
