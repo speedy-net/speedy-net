@@ -145,7 +145,6 @@ if (django_settings.TESTS):
                 r = self.client.get(path=self.page_url + '?utm_source=test')
                 self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
-
     if (django_settings.LOGIN_ENABLED):
         _static_base_view_test_case_mixin_bases = (DisallowedUserAgentsTestCaseMixin, UserStaticBaseViewTestCaseMixin, TestCaseMixin)
     else:
@@ -253,7 +252,6 @@ if (django_settings.TESTS):
                 r = self.client.get(path='/?utm_source=test')
                 self.assertEqual(first=r.status_code, second=301)
                 self.assertEqual(first=r['Location'], second=self.www_page_url)
-
 
     if (django_settings.LOGIN_ENABLED):
         _www_view_only_english_test_case_bases = (DisallowedUserAgentsTestCaseMixin, UserWwwViewTestCaseMixin, SiteTestCase)
