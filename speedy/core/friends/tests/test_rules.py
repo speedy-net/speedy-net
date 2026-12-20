@@ -141,6 +141,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_MATCH_SITE_ID)
                 self.assertIs(expr1=self.anonymous_user.has_perm(perm='friends.view_friend_list', obj=self.user), expr2=False)
 
+
         @only_on_sites_with_login
         class RemoveRulesOnlyEnglishTestCase(SiteTestCase):
             """
