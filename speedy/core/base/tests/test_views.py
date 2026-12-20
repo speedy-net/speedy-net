@@ -90,11 +90,9 @@ if (django_settings.TESTS):
 
 
     if (django_settings.LOGIN_ENABLED):
-        class UserStaticBaseViewTestCaseMixin(SpeedyCoreAccountsModelsMixin, TestCaseMixin):
+        class CreateOneUserAndLoginTestCaseMixin(SpeedyCoreAccountsModelsMixin, TestCaseMixin):
             """
-            A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state). The user is created and logged in by each test, and the tests are skipped on sites without login.
-
-            Used only through `StaticBaseViewTestCaseMixin`, which inherits from it on sites with login and defines `self.page_url` and `self.template_name`.
+            A mixin for test cases on sites with login, which can create a user and log him in.
             """
 
             def _create_one_user_and_login(self):
@@ -119,6 +117,14 @@ if (django_settings.TESTS):
                     confirmed_email_address_count={"1": 1, "2": 0, "3": 1}[str(self.random_choice)],
                     unconfirmed_email_address_count=0,
                 )
+
+
+        class UserStaticBaseViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin):
+            """
+            A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state). The user is created and logged in by each test, and the tests are skipped on sites without login.
+
+            Used only through `StaticBaseViewTestCaseMixin`, which inherits from it on sites with login and defines `self.page_url` and `self.template_name`.
+            """
 
             @only_on_sites_with_login
             def test_user_can_access_page(self):
@@ -220,7 +226,42 @@ if (django_settings.TESTS):
             self.assertRedirects(response=r, expected_url=self.page_url, status_code=301, target_status_code=200)
 
 
-    class WwwViewOnlyEnglishTestCase(DisallowedUserAgentsTestCaseMixin, SiteTestCase):
+    if (django_settings.LOGIN_ENABLED):
+        class UserWwwViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin):
+            """
+            A mixin for test cases of the "www" welcome page on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state).
+
+            Test cases using this mixin must set `self.client` (a client requesting the "www" host) and `self.www_page_url` in `set_up`.
+            """
+
+            @only_on_sites_with_login
+            def test_user_can_access_www_page(self):
+                """
+                Creates a user and logs him in, and asserts he can access the "www" welcome page and that it uses the expected template.
+                """
+                self._create_one_user_and_login()
+                r = self.client.get(path='/')
+                self.assertEqual(first=r.status_code, second=200)
+                self.assertTemplateUsed(response=r, template_name='www/welcome.html')
+
+            @only_on_sites_with_login
+            def test_user_query_string_redirects_permanently_to_www_page(self):
+                """
+                Creates a user and logs him in, and asserts the "www" page with a query string redirects permanently (301) to the "www" page without it.
+                """
+                self._create_one_user_and_login()
+                r = self.client.get(path='/?utm_source=test')
+                self.assertEqual(first=r.status_code, second=301)
+                self.assertEqual(first=r['Location'], second=self.www_page_url)
+
+
+    if (django_settings.LOGIN_ENABLED):
+        _www_view_only_english_test_case_bases = (DisallowedUserAgentsTestCaseMixin, UserWwwViewTestCaseMixin, SiteTestCase)
+    else:
+        _www_view_only_english_test_case_bases = (DisallowedUserAgentsTestCaseMixin, SiteTestCase)
+
+
+    class WwwViewOnlyEnglishTestCase(*_www_view_only_english_test_case_bases):
         """
         Test the "www" welcome page of the site, handled by LocaleDomainMiddleware (English only, since the "www" page is always in English).
         """
