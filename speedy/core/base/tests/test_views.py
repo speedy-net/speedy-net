@@ -119,7 +119,7 @@ if (django_settings.TESTS):
                 )
 
 
-        class UserStaticBaseViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin):
+        class UserStaticBaseViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin, TestCaseMixin):
             """
             A mixin for test cases of static views on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state). The user is created and logged in by each test, and the tests are skipped on sites without login.
 
@@ -227,7 +227,7 @@ if (django_settings.TESTS):
 
 
     if (django_settings.LOGIN_ENABLED):
-        class UserWwwViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin):
+        class UserWwwViewTestCaseMixin(CreateOneUserAndLoginTestCaseMixin, TestCaseMixin):
             """
             A mixin for test cases of the "www" welcome page on sites with login, which tests the page also for a logged in user (in a randomly chosen activation state).
 

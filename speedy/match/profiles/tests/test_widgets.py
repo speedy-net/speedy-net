@@ -9,6 +9,7 @@ if (django_settings.TESTS):
         from django.contrib.auth.models import AnonymousUser
         from django.utils.translation import gettext_lazy as _
 
+        from speedy.core.base.test.mixins import TestCaseMixin
         from speedy.core.base.test.models import SiteTestCase
         from speedy.core.base.test.decorators import only_on_speedy_match
 
@@ -20,7 +21,7 @@ if (django_settings.TESTS):
         from speedy.net.profiles.widgets import UserOnSpeedyNetWidget
 
 
-        class WidgetTestCaseMixin(object):
+        class WidgetTestCaseMixin(TestCaseMixin):
             """
             Mixin for widget test cases, creating a request factory and a helper to build a widget for a viewer and a user.
             """
