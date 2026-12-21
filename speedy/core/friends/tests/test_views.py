@@ -188,6 +188,12 @@ if (django_settings.TESTS):
                 """
                 self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0')
 
+            def test_user_agent_with_exauser_slash_is_blocked_only_on_speedy_net(self):
+                """
+                Asserts a user agent which contains "ExaUser/" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
+                """
+                self.run_test_user_agent_with_slash_is_blocked_only_on_speedy_net(user_agent='Mozilla/5.0 (compatible; ExaUser/1.0; +https://exauser.crawler.exa.ai)')
+
             def test_user_agent_with_chrome_125_is_blocked_only_on_speedy_net(self):
                 """
                 Asserts a user agent which contains "Chrome/125.0.0.0 Safari/537.36" gets a 403 Forbidden response on Speedy Net (as an anonymous user and as a logged in user) and a 200 OK response on Speedy Match.
