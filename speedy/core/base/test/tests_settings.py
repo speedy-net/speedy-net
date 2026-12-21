@@ -114,12 +114,14 @@ if (django_settings.TESTS):
             return invalid_date_of_birth_list
 
 
+    # The sites fixture, and the valid and invalid dates of birth to test in the model and in forms.
     SITES_FIXTURE = 'default_sites_tests.json'
     VALID_DATE_OF_BIRTH_IN_MODEL_LIST = TestsDynamicSettings.valid_date_of_birth_list(max_age_allowed=250)
     INVALID_DATE_OF_BIRTH_IN_MODEL_LIST = TestsDynamicSettings.invalid_date_of_birth_list(max_age_allowed=250)
     VALID_DATE_OF_BIRTH_IN_FORMS_LIST = TestsDynamicSettings.valid_date_of_birth_list(max_age_allowed=180)
     INVALID_DATE_OF_BIRTH_IN_FORMS_LIST = TestsDynamicSettings.invalid_date_of_birth_list(max_age_allowed=180)
 
+    # Slugs to test, with their lengths (without dashes).
     SLUGS_TO_TEST_LIST = [
         {"slug": 'a-' * 28 + 'b', "slug_length": 57},
         {"slug": 'a-' * 29, "slug_length": 57},
@@ -179,6 +181,7 @@ if (django_settings.TESTS):
         LOGGING['loggers']['speedy']['handlers'] = ['console']
 
 
+    # The English name of each site, by site id.
     SITE_NAME_EN_DICT = {
         django_settings.SPEEDY_NET_SITE_ID: "Speedy Net",
         django_settings.SPEEDY_MATCH_SITE_ID: "Speedy Match",
@@ -191,6 +194,7 @@ if (django_settings.TESTS):
         USER_PASSWORD = get_random_user_password()
         # USER_PASSWORD = 'vjha9c4q44zs'
 
+    # A random language code (or a placeholder) chosen once per test run.
     RANDOM_LANGUAGE_CODE_CHOICE = random.choice(['de', 'es', 'pt', 'it', 'nl', '__1', '__2'])
 
 
