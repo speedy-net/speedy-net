@@ -50,9 +50,15 @@ class ActivateDomainLanguageMiddleware(object):
     """
 
     def __init__(self, get_response):
+        """
+        Store the next middleware or view in the chain.
+        """
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponseBase:
+        """
+        Activate the language of the subdomain (English if there is none) and pass the request on.
+        """
         domain = request.META.get('HTTP_HOST', '').lower()
         language_code = next((_language_code for _language_code, language_name in django_settings.LANGUAGES if (domain.startswith("{language_code}.".format(language_code=_language_code)))), 'en')
         translation.activate(language=language_code)
