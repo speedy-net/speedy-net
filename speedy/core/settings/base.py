@@ -101,6 +101,7 @@ FORMAT_MODULE_PATH = [
 
 # Middleware classes, in the order they are applied to requests.
 MIDDLEWARE = [
+    'speedy.core.base.middleware.ActivateDomainLanguageMiddleware',
     'speedy.core.base.middleware.SessionCookieDomainMiddleware',
     'speedy.core.base.middleware.RemoveExtraSlashesMiddleware',
 

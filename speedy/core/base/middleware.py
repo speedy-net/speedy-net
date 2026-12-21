@@ -43,6 +43,23 @@ def show_www_template(request: HttpRequest) -> HttpResponseBase:
     return render(request=request, template_name='www/welcome.html')
 
 
+class ActivateDomainLanguageMiddleware(object):
+    """
+    Activate the language of the subdomain (English otherwise) before any other middleware,
+    so errors raised before LocaleMiddleware (such as DISALLOWED_USER_AGENTS) are rendered in the page language.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponseBase:
+        domain = request.META.get('HTTP_HOST', '').lower()
+        language_code = next((_language_code for _language_code, language_name in django_settings.LANGUAGES if (domain.startswith("{language_code}.".format(language_code=_language_code)))), 'en')
+        translation.activate(language=language_code)
+        request.LANGUAGE_CODE = translation.get_language()
+        return self.get_response(request=request)
+
+
 class LocaleDomainMiddleware(object):
     """
     Middleware which handles locale subdomains, lower-cases the domain, redirects legacy or unrecognized domains to the correct site, and shows the "www" welcome page for requests to the bare "www" domain.
