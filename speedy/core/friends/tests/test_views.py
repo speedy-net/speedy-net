@@ -27,10 +27,9 @@ if (django_settings.TESTS):
         from speedy.core.accounts.models import User
 
 
-        @only_on_sites_with_login
-        class UserFriendListViewOnlyEnglishTestCase(SiteTestCase):
+        class UserFriendListViewTestCaseMixin(TestCaseMixin):
             """
-            Tests access to the user friend-list page, run only once (in English) since it is language-independent.
+            Mixin that tests access to the user friend-list page, run once per supported language via the AllMainLanguages subclasses below.
             """
 
             def _assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(self, user_agent):
@@ -229,6 +228,125 @@ if (django_settings.TESTS):
                 Asserts a user agent which contains "Firefox/150.0" gets a 200 OK response on both sites (on Speedy Net as an anonymous user and as a logged in user).
                 """
                 self.run_test_user_agent_is_not_blocked(user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0')
+
+
+        @only_on_sites_with_login
+        class UserFriendListViewAllMainLanguagesEnglishTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in English (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='en')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='fr')
+        class UserFriendListViewAllMainLanguagesFrenchTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in French (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='fr')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='de')
+        class UserFriendListViewAllMainLanguagesGermanTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in German (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='de')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='es')
+        class UserFriendListViewAllMainLanguagesSpanishTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in Spanish (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='es')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='pt')
+        class UserFriendListViewAllMainLanguagesPortugueseTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in Portuguese (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='pt')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='it')
+        class UserFriendListViewAllMainLanguagesItalianTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in Italian (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='it')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='nl')
+        class UserFriendListViewAllMainLanguagesDutchTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in Dutch (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='nl')
+
+
+        @only_on_sites_with_login
+        @override_settings(LANGUAGE_CODE='he')
+        class UserFriendListViewAllMainLanguagesHebrewTestCase(UserFriendListViewTestCaseMixin, SiteTestCase):
+            """
+            Tests access to the user friend-list page, run once in Hebrew (as part of the suite that runs this mixin's tests in all main languages).
+            """
+
+            def validate_all_values(self):
+                """
+                Assert the current language code is as expected, in addition to the base class's validations.
+                """
+                super().validate_all_values()
+                self.assertEqual(first=self.language_code, second='he')
 
 
         @only_on_sites_with_login
