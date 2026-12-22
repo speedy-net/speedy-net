@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:40+0200\n"
+"POT-Creation-Date: 2026-12-22 03:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2626,19 +2626,19 @@ msgstr "povratna informacija"
 msgid "feedbacks"
 msgstr "povratne informacije"
 
-#: .\friends\views.py:347
+#: .\friends\views.py:351
 msgid "Friendship request sent."
 msgstr "Zahteva za prijateljstvo je bila poslana."
 
-#: .\friends\views.py:371
+#: .\friends\views.py:375
 msgid "No friendship request."
 msgstr "Ni zahteve za prijateljstvo."
 
-#: .\friends\views.py:441
+#: .\friends\views.py:445
 msgid "Friendship request accepted."
 msgstr "Zahteva za prijateljstvo je bila sprejeta."
 
-#: .\friends\views.py:468
+#: .\friends\views.py:472
 msgid "Friendship request rejected."
 msgstr "Zahteva za prijateljstvo je bila zavrnjena."
 
@@ -2702,11 +2702,11 @@ msgstr "oznaka prebranosti"
 msgid "read marks"
 msgstr "oznake prebranosti"
 
-#: .\settings\base.py:232
+#: .\settings\base.py:233
 msgid "English"
 msgstr "angleščina"
 
-#: .\settings\base.py:233
+#: .\settings\base.py:234
 msgid "Hebrew"
 msgstr "hebrejščina"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 09:19+0300\n"
+"POT-Creation-Date: 2026-12-22 03:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1047,22 +1047,22 @@ msgstr "คู่ที่เข้ากันของ Speedy Match"
 msgid "Your match settings were saved."
 msgstr "บันทึกการตั้งค่าการจับคู่ของคุณแล้ว"
 
-#: .\profiles\tests\test_widgets.py:66
+#: .\profiles\tests\test_widgets.py:67
 #: .\templates\profiles\user_rank_widget.html:12
 msgid "Match rank"
 msgstr "อันดับการจับคู่"
 
-#: .\profiles\tests\test_widgets.py:111 .\profiles\tests\test_widgets.py:112
-#: .\profiles\tests\test_widgets.py:113 .\profiles\widgets.py:83
+#: .\profiles\tests\test_widgets.py:112 .\profiles\tests\test_widgets.py:113
+#: .\profiles\tests\test_widgets.py:114 .\profiles\widgets.py:83
 #: .\profiles\widgets.py:86 .\profiles\widgets.py:89
 msgid "Unknown"
 msgstr "ไม่ทราบ"
 
-#: .\profiles\tests\test_widgets.py:124 .\profiles\widgets.py:94
+#: .\profiles\tests\test_widgets.py:125 .\profiles\widgets.py:94
 msgid "None"
 msgstr "ไม่มี"
 
-#: .\profiles\tests\test_widgets.py:131
+#: .\profiles\tests\test_widgets.py:132
 #: .\templates\profiles\user_extra_info_widget.html:12
 msgid "More Information"
 msgstr "ข้อมูลเพิ่มเติม"

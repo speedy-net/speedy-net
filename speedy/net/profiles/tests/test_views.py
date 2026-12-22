@@ -5,16 +5,18 @@ from django.conf import settings as django_settings
 
 if (django_settings.TESTS):
     if (django_settings.LOGIN_ENABLED):
+        from django.test import override_settings
+
+        from speedy.core.base.test import tests_settings
         from speedy.core.base.test.models import SiteTestCase
         from speedy.core.base.test.decorators import only_on_speedy_net
 
         from speedy.core.profiles.tests.test_views import UserMixinTestCaseMixin
 
 
-        @only_on_speedy_net
-        class UserMixinOnlyEnglishTestCase(UserMixinTestCaseMixin, SiteTestCase):
+        class UserMixinSlugResolutionTestCaseMixin(UserMixinTestCaseMixin):
             """
-            Test resolving user profile pages by slug on Speedy Net (English only, slug resolution doesn't depend on the language).
+            Mixin that tests resolving user profile pages by slug on Speedy Net (English only, slug resolution doesn't depend on the language), run with REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS overridden to False and to True by the concrete classes below.
             """
 
             def test_find_user_by_username(self):
@@ -76,5 +78,36 @@ if (django_settings.TESTS):
                 for path in paths_to_test:
                     r = self.client.get(path=path)
                     self.assertEqual(first=r.status_code, second=404, msg="{} didn't return 404.".format(path))
+
+
+        @only_on_speedy_net
+        @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=False)
+        class UserMixinLoginNotRequiredOnlyEnglishTestCase(UserMixinSlugResolutionTestCaseMixin, SiteTestCase):
+            """
+            Tests resolving user profile pages by slug on Speedy Net as an anonymous visitor, when REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is False.
+            """
+
+
+        @only_on_speedy_net
+        @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=True)
+        class UserMixinLoginRequiredOnlyEnglishTestCase(UserMixinSlugResolutionTestCaseMixin, SiteTestCase):
+            """
+            Tests resolving user profile pages by slug on Speedy Net as a logged in user, when REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True (anonymous visitors are redirected to the login page).
+            """
+
+            def set_up(self):
+                """
+                Log in as the other user.
+                """
+                super().set_up()
+                self.client.login(username=self.other_user.slug, password=tests_settings.USER_PASSWORD)
+
+            def test_anonymous_visitor_is_redirected_to_login(self):
+                """
+                Verify an anonymous visitor requesting a user profile page is redirected to the login page.
+                """
+                self.client.logout()
+                r = self.client.get(path='/look-at-me/')
+                self.assertRedirects(response=r, expected_url='/login/?next=/look-at-me/', status_code=302, target_status_code=200)
 
 

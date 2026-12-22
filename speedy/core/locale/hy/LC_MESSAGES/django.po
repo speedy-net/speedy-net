@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:40+0200\n"
+"POT-Creation-Date: 2026-12-22 03:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2620,19 +2620,19 @@ msgstr "արձագանք"
 msgid "feedbacks"
 msgstr "արձագանքներ"
 
-#: .\friends\views.py:347
+#: .\friends\views.py:351
 msgid "Friendship request sent."
 msgstr "Ընկերության հարցումն ուղարկվել է։"
 
-#: .\friends\views.py:371
+#: .\friends\views.py:375
 msgid "No friendship request."
 msgstr "Ընկերության հարցում չկա։"
 
-#: .\friends\views.py:441
+#: .\friends\views.py:445
 msgid "Friendship request accepted."
 msgstr "Ընկերության հարցումն ընդունվել է։"
 
-#: .\friends\views.py:468
+#: .\friends\views.py:472
 msgid "Friendship request rejected."
 msgstr "Ընկերության հարցումը մերժվել է։"
 
@@ -2696,11 +2696,11 @@ msgstr "կարդացվածի նշում"
 msgid "read marks"
 msgstr "կարդացվածի նշումներ"
 
-#: .\settings\base.py:232
+#: .\settings\base.py:233
 msgid "English"
 msgstr "Անգլերեն"
 
-#: .\settings\base.py:233
+#: .\settings\base.py:234
 msgid "Hebrew"
 msgstr "Եբրայերեն"
 

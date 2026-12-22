@@ -18,7 +18,7 @@ from rules.contrib.views import PermissionRequiredMixin
 from speedy.core.base.utils import get_both_genders_context_from_users
 from speedy.core.base.views import PaginationMixin
 from speedy.core.accounts.models import User
-from speedy.core.profiles.views import UserMixin
+from speedy.core.profiles.views import UserMixin, redirect_to_login_if_required
 from .lists import SiteFriendsList
 from .rules import is_self, friendship_request_sent, friendship_request_received, are_friends
 
@@ -43,6 +43,7 @@ class UserFriendListView(UserMixin, PermissionRequiredMixin, FriendsMixin, gener
     def dispatch(self, request, *args, **kwargs):
         """
         Deny access to crawlers which identify as Googlebot, meta-webindexer, meta-externalagent, AdsBot-Google, PetalBot, facebookexternalhit or ExaUser in Speedy Net, since friend lists are disallowed in robots.txt.
+        Redirect unauthenticated visitors to the login page if login is required in Speedy Net.
 
         :param request: The HTTP request.
         :type request: django.http.HttpRequest
@@ -57,6 +58,9 @@ class UserFriendListView(UserMixin, PermissionRequiredMixin, FriendsMixin, gener
         user_agent = request.META.get('HTTP_USER_AGENT', '')
         if ((django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) and (('Googlebot/' in user_agent) or ('meta-webindexer/' in user_agent) or ('meta-externalagent/' in user_agent) or ('AdsBot-Google' in user_agent) or ('PetalBot;' in user_agent) or ('facebookexternalhit/' in user_agent) or ('ExaUser/' in user_agent))):
             raise PermissionDenied()
+        response = redirect_to_login_if_required(request=request)
+        if (response is not None):
+            return response
         return super().dispatch(request=request, *args, **kwargs)
 
     def redirect_on_exception(self):

@@ -61,4 +61,7 @@ DISALLOWED_USER_AGENTS += [
     re.compile(pattern=r'Firefox/1[0-3][0-9]\.'),
 ]
 
+# If True, unauthenticated visitors are redirected to the login page (with next set to the current URL) when they view a user profile or a friend list in Speedy Net. Set to True temporarily in case of abuse (e.g. scraping bots).
+REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS = False
+
 

@@ -6,6 +6,7 @@ from django.conf import settings as django_settings
 if (django_settings.TESTS):
     if (django_settings.LOGIN_ENABLED):
         import random
+        from contextlib import nullcontext
         from time import sleep
 
         from dateutil.relativedelta import relativedelta
@@ -32,6 +33,38 @@ if (django_settings.TESTS):
             Mixin that tests access to the user friend-list page, run once per supported language via the AllMainLanguages subclasses below.
             """
 
+            def _get_require_login_values(self):
+                """
+                Get the values of REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS to test: both values on Speedy Net, and None (no override) on other sites, where this setting doesn't exist.
+
+                :return: The values to test.
+                :rtype: list
+                """
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    return [False, True]
+                return [None]
+
+            def _override_require_login_setting(self, require_login):
+                """
+                Override REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS on Speedy Net only.
+
+                :param require_login: The value to override with, or None to not override the setting.
+                :type require_login: bool | None
+                :return: A context manager.
+                """
+                if (require_login is None):
+                    return nullcontext()
+                return override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=require_login)
+
+            def _is_login_required_for_anonymous_users(self):
+                """
+                Check whether anonymous users are redirected to the login page when they view a friend list.
+
+                :return: True on Speedy Net if REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True, False otherwise.
+                :rtype: bool
+                """
+                return ((django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) and (getattr(django_settings, 'REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS', False)))
+
             def _assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(self, user_agent):
                 """
                 Asserts the current user (anonymous or logged in) gets a 403 Forbidden response on Speedy Net, and on Speedy Match a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
@@ -44,13 +77,21 @@ if (django_settings.TESTS):
                 r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second={django_settings.SPEEDY_NET_SITE_ID: 403, django_settings.SPEEDY_MATCH_SITE_ID: 404}[self.site.id])
 
-            def _assert_crawler_user_agent_responses_when_not_blocked(self, user_agent):
+            def _assert_crawler_user_agent_responses_when_not_blocked(self, user_agent, is_anonymous=False):
                 """
                 Asserts the current user (anonymous or logged in) gets a 200 OK response for an existing user and a 404 Not Found response for a nonexistent user.
+                On Speedy Net, if REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True, an anonymous user is redirected to the login page instead.
 
                 :param user_agent: The user agent of the request.
                 :type user_agent: str
+                :param is_anonymous: True if the current user is an anonymous user.
+                :type is_anonymous: bool
                 """
+                if (is_anonymous and self._is_login_required_for_anonymous_users()):
+                    for path in [self.first_user_friends_list_url, self.nonexistent_user_friends_list_url]:
+                        r = self.client.get(path=path, HTTP_USER_AGENT=user_agent)
+                        self.assertRedirects(response=r, expected_url='/login/?next={}'.format(path), status_code=302, target_status_code=200, fetch_redirect_response=False)
+                    return
                 r = self.client.get(path=self.first_user_friends_list_url, HTTP_USER_AGENT=user_agent)
                 self.assertEqual(first=r.status_code, second=200)
                 r = self.client.get(path=self.nonexistent_user_friends_list_url, HTTP_USER_AGENT=user_agent)
@@ -75,11 +116,13 @@ if (django_settings.TESTS):
                 :param user_agent: The user agent of the request, which should be blocked on Speedy Net.
                 :type user_agent: str
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                    self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
-                    self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
-                self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
+                for require_login in self._get_require_login_values():
+                    with self.subTest(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=require_login), self._override_require_login_setting(require_login=require_login):
+                        if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                            self.client.logout()
+                            self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
+                            self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
+                        self._assert_crawler_user_agent_responses_when_blocked_only_on_speedy_net(user_agent=user_agent)
 
             def run_test_user_agent_is_not_blocked(self, user_agent):
                 """
@@ -88,19 +131,43 @@ if (django_settings.TESTS):
                 :param user_agent: The user agent of the request, which should not be blocked.
                 :type user_agent: str
                 """
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.client.logout()
-                    self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
-                    self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
-                self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
+                for require_login in self._get_require_login_values():
+                    with self.subTest(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=require_login), self._override_require_login_setting(require_login=require_login):
+                        if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                            self.client.logout()
+                            self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent, is_anonymous=True)
+                            self.client.login(username=self.first_user.slug, password=tests_settings.USER_PASSWORD)
+                        self._assert_crawler_user_agent_responses_when_not_blocked(user_agent=user_agent)
 
             @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=False)
             def test_visitor_can_open_the_page(self):
                 """
-                Verify an anonymous visitor can open a user's friend list page on Speedy Net. Skipped on Speedy Match.
+                Verify an anonymous visitor can open a user's friend list page on Speedy Net when REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is False. Skipped on Speedy Match.
                 """
                 self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
                 self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url)
+                self.assertEqual(first=r.status_code, second=200)
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=True)
+            def test_visitor_is_redirected_to_login_when_login_is_required(self):
+                """
+                Asserts an anonymous visitor is redirected to the login page when trying to view a user's friend list page on Speedy Net when REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True. Skipped on Speedy Match.
+                """
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
+                self.client.logout()
+                r = self.client.get(path=self.first_user_friends_list_url)
+                self.assertRedirects(response=r, expected_url='/login/?next={}'.format(self.first_user_friends_list_url), status_code=302, target_status_code=200)
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=True)
+            def test_user_can_open_the_page_when_login_is_required(self):
+                """
+                Verify a logged-in user can open a user's friend list page on Speedy Net when REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True. Skipped on Speedy Match.
+                """
+                self.assertEqual(first=django_settings.SITE_ID, second=django_settings.SPEEDY_NET_SITE_ID)
                 r = self.client.get(path=self.first_user_friends_list_url)
                 self.assertEqual(first=r.status_code, second=200)
 

@@ -19,7 +19,7 @@ if (django_settings.TESTS):
         from speedy.core.base.test import tests_settings
         from speedy.core.base.test.mixins import TestCaseMixin
         from speedy.core.base.test.models import SiteTestCase
-        from speedy.core.base.test.decorators import only_on_sites_with_login
+        from speedy.core.base.test.decorators import only_on_speedy_net, only_on_speedy_match, only_on_sites_with_login
 
         from speedy.core.accounts.test.user_factories import ActiveUserFactory
 
@@ -180,12 +180,13 @@ if (django_settings.TESTS):
                 self.user.is_active = False
                 self.user.save()
 
-            def test_user_profile_not_logged_in(self):
+            def run_test_user_profile_not_logged_in(self):
                 """
                 Asserts an anonymous visitor sees the profile (on Speedy Net, with date of birth visibility controlled by access settings) or is redirected to login (on Speedy Match), and gets a 404 once the user is deactivated (redirected to login on Speedy Match).
                 """
                 r = self.client.get(path=self.user_profile_url)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                is_login_required = ((django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID) or (getattr(django_settings, 'REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS', False)))
+                if (not (is_login_required)):
                     # First, check if the date of birth is not visible.
                     self.assertEqual(first=r.status_code, second=200)
                     self.assertIn(member=escape(text=self.full_name), container=r.content.decode())
@@ -205,57 +206,24 @@ if (django_settings.TESTS):
                     self.assertIn(member=escape(text=self.user_birth_year), container=r.content.decode())
                     self.assertIn(member=escape(text=self.user_birth_date), container=r.content.decode())
                     self.assertNotIn(member=escape(text=self.not_user_birth_date), container=r.content.decode())
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
+                elif (django_settings.SITE_ID in {django_settings.SPEEDY_NET_SITE_ID, django_settings.SPEEDY_MATCH_SITE_ID}):
                     expected_url = '/login/?next={}'.format(self.user_profile_url)
                     self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
                 self.deactivate_user()
                 r = self.client.get(path=self.user_profile_url)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                if (not (is_login_required)):
                     self.assertEqual(first=r.status_code, second=404)
                     self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
                     self._assert_text_in_page(text=self.expected_404_speedy_is_sorry, page=r.content.decode())
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
+                elif (django_settings.SITE_ID in {django_settings.SPEEDY_NET_SITE_ID, django_settings.SPEEDY_MATCH_SITE_ID}):
                     expected_url = '/login/?next={}'.format(self.user_profile_url)
                     self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
 
-            def test_user_own_profile_logged_in(self):
-                """
-                Asserts the profile owner, logged in, sees their own full profile including name and date of birth, and gets a 404 (Speedy Net) or is redirected to /welcome/ (Speedy Match) once deactivated.
-                """
-                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
-                r = self.client.get(path=self.user_profile_url)
-                self.assertEqual(first=r.status_code, second=200)
-                self.assertIn(member=escape(text=self.first_name), container=r.content.decode())
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    self.assertIn(member=escape(text=self.full_name), container=r.content.decode())
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    self.assertNotIn(member=escape(text=self.full_name), container=r.content.decode())
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
-                self.assertIn(member="<title>{}</title>".format(escape(text=self.expected_title[self.site.id])), container=r.content.decode())
-                self._assert_text_in_page(text=self.birth_date, page=r.content.decode())
-                self._assert_text_not_in_page(text=self.birth_year, page=r.content.decode())
-                self.assertIn(member=escape(text=self.user_birth_year), container=r.content.decode())
-                self.assertIn(member=escape(text=self.user_birth_date), container=r.content.decode())
-                self.assertNotIn(member=escape(text=self.not_user_birth_date), container=r.content.decode())
-                self.deactivate_user()
-                r = self.client.get(path=self.user_profile_url)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
-                    # ~~~~ TODO: should redirect to '/welcome/'.
-                    self.assertEqual(first=r.status_code, second=404)
-                    self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
-                    self._assert_text_in_page(text=self.expected_404_speedy_is_sorry, page=r.content.decode())
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
-                    expected_url = '/welcome/'
-                    self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
-                else:
-                    raise NotImplementedError("Unsupported SITE_ID.")
-
-            def test_user_profile_month_day_format_from_friend(self):
+            def run_test_user_profile_month_day_format_from_friend(self):
                 """
                 Asserts a friend viewing the profile sees the date of birth formatted according to the owner's day/month and year access settings (day/month only, full date, year only, or nothing), and that it's hidden again when logged out, and that match eligibility (on Speedy Match) further gates visibility of the profile.
                 """
@@ -312,7 +280,8 @@ if (django_settings.TESTS):
                 # On Speedy Match, the profile is not visible to visitors at all.
                 self.client.logout()
                 r = self.client.get(path=self.user_profile_url)
-                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                is_login_required = ((django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID) or (getattr(django_settings, 'REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS', False)))
+                if (not (is_login_required)):
                     self.assertEqual(first=r.status_code, second=200)
                     self.assertIn(member="<title>{}</title>".format(escape(text=self.expected_title[self.site.id])), container=r.content.decode())
                     self._assert_text_not_in_page(text=self.birth_date, page=r.content.decode())
@@ -333,7 +302,7 @@ if (django_settings.TESTS):
                     self.assertNotIn(member=escape(text=self.user_birth_date), container=r.content.decode())
                     self.assertNotIn(member=escape(text=self.not_user_birth_month_day), container=r.content.decode())
                     self.assertNotIn(member=escape(text=self.not_user_birth_date), container=r.content.decode())
-                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
+                elif (django_settings.SITE_ID in {django_settings.SPEEDY_NET_SITE_ID, django_settings.SPEEDY_MATCH_SITE_ID}):
                     expected_url = '/login/?next={}'.format(self.user_profile_url)
                     self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
                 else:
@@ -394,6 +363,39 @@ if (django_settings.TESTS):
                 self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
                 self._assert_text_in_page(text=self.expected_404_speedy_is_sorry, page=r.content.decode())
 
+            def test_user_own_profile_logged_in(self):
+                """
+                Asserts the profile owner, logged in, sees their own full profile including name and date of birth, and gets a 404 (Speedy Net) or is redirected to /welcome/ (Speedy Match) once deactivated.
+                """
+                self.client.login(username=self.user.slug, password=tests_settings.USER_PASSWORD)
+                r = self.client.get(path=self.user_profile_url)
+                self.assertEqual(first=r.status_code, second=200)
+                self.assertIn(member=escape(text=self.first_name), container=r.content.decode())
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    self.assertIn(member=escape(text=self.full_name), container=r.content.decode())
+                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
+                    self.assertNotIn(member=escape(text=self.full_name), container=r.content.decode())
+                else:
+                    raise NotImplementedError("Unsupported SITE_ID.")
+                self.assertIn(member="<title>{}</title>".format(escape(text=self.expected_title[self.site.id])), container=r.content.decode())
+                self._assert_text_in_page(text=self.birth_date, page=r.content.decode())
+                self._assert_text_not_in_page(text=self.birth_year, page=r.content.decode())
+                self.assertIn(member=escape(text=self.user_birth_year), container=r.content.decode())
+                self.assertIn(member=escape(text=self.user_birth_date), container=r.content.decode())
+                self.assertNotIn(member=escape(text=self.not_user_birth_date), container=r.content.decode())
+                self.deactivate_user()
+                r = self.client.get(path=self.user_profile_url)
+                if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
+                    # ~~~~ TODO: should redirect to '/welcome/'.
+                    self.assertEqual(first=r.status_code, second=404)
+                    self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
+                    self._assert_text_in_page(text=self.expected_404_speedy_is_sorry, page=r.content.decode())
+                elif (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
+                    expected_url = '/welcome/'
+                    self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
+                else:
+                    raise NotImplementedError("Unsupported SITE_ID.")
+
             def test_user_profile_deactivated_user_from_friend(self):
                 """
                 Asserts a friend of a deactivated user gets a 404 (with the expected title and message) when viewing that user's profile.
@@ -406,6 +408,52 @@ if (django_settings.TESTS):
                 self.assertEqual(first=r.status_code, second=404)
                 self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
                 self._assert_text_in_page(text=self.expected_404_speedy_is_sorry, page=r.content.decode())
+
+            @only_on_speedy_match
+            def test_user_profile_not_logged_in_on_speedy_match(self):
+                """
+                Runs run_test_user_profile_not_logged_in on Speedy Match, where the profile is always visible to logged in users only and the setting REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is not used.
+                """
+                self.run_test_user_profile_not_logged_in()
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=False)
+            def test_user_profile_not_logged_in_when_login_is_not_required(self):
+                """
+                Runs run_test_user_profile_not_logged_in with REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS set to False.
+                """
+                self.run_test_user_profile_not_logged_in()
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=True)
+            def test_user_profile_not_logged_in_when_login_is_required(self):
+                """
+                Runs run_test_user_profile_not_logged_in with REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS set to True.
+                """
+                self.run_test_user_profile_not_logged_in()
+
+            @only_on_speedy_match
+            def test_user_profile_month_day_format_from_friend_on_speedy_match(self):
+                """
+                Runs run_test_user_profile_month_day_format_from_friend on Speedy Match, where the profile is always visible to logged in users only and the setting REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is not used.
+                """
+                self.run_test_user_profile_month_day_format_from_friend()
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=False)
+            def test_user_profile_month_day_format_from_friend_when_login_is_not_required(self):
+                """
+                Runs run_test_user_profile_month_day_format_from_friend with REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS set to False.
+                """
+                self.run_test_user_profile_month_day_format_from_friend()
+
+            @only_on_speedy_net
+            @override_settings(REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS=True)
+            def test_user_profile_month_day_format_from_friend_when_login_is_required(self):
+                """
+                Runs run_test_user_profile_month_day_format_from_friend with REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS set to True.
+                """
+                self.run_test_user_profile_month_day_format_from_friend()
 
 
         @only_on_sites_with_login

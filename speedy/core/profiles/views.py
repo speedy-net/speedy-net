@@ -2,6 +2,7 @@
 Views of the Speedy Core profiles app: the mixins used to look up a user by slug, the redirect to the current user's profile and the user profile detail view.
 """
 from django.conf import settings as django_settings
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404
@@ -19,6 +20,20 @@ from speedy.core.accounts.models import User
 
 if (django_settings.SITE_ID == django_settings.SPEEDY_MATCH_SITE_ID):
     from speedy.match.likes.rules import you_like_user, user_likes_you
+
+
+def redirect_to_login_if_required(request):
+    """
+    Redirect unauthenticated visitors to the login page, with "next" set to the current URL, if the setting REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS is True (only defined in Speedy Net).
+
+    :param request: The current HTTP request.
+    :type request: django.http.HttpRequest
+    :return: A redirect response to the login page, or None if login is not required or the visitor is authenticated.
+    :rtype: django.http.HttpResponseRedirect or None
+    """
+    if ((getattr(django_settings, 'REQUIRE_LOGIN_ON_USER_PROFILE_AND_FRIEND_LIST_VIEWS', False)) and (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID) and (not (request.user.is_authenticated))):
+        return redirect_to_login(next=request.get_full_path())
+    return None
 
 
 class SelfUserMixin(object):
@@ -212,6 +227,22 @@ class UserDetailView(UserMixin, generic.TemplateView):
         template_name (str): The template used to render the user's profile detail page.
     """
     template_name = 'profiles/user_detail.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        """
+        Redirect unauthenticated visitors to the login page if login is required in Speedy Net, then dispatch the request.
+
+        :param request: The current HTTP request.
+        :type request: django.http.HttpRequest
+        :param args: Additional positional arguments.
+        :param kwargs: Additional keyword arguments.
+        :return: The HTTP response.
+        :rtype: django.http.HttpResponse
+        """
+        response = redirect_to_login_if_required(request=request)
+        if (response is not None):
+            return response
+        return super().dispatch(request=request, *args, **kwargs)
 
     def get_widget_kwargs(self):
         """

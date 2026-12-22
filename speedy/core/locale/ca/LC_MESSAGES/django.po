@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:40+0200\n"
+"POT-Creation-Date: 2026-12-22 03:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2626,19 +2626,19 @@ msgstr "comentaris"
 msgid "feedbacks"
 msgstr "comentaris"
 
-#: .\friends\views.py:347
+#: .\friends\views.py:351
 msgid "Friendship request sent."
 msgstr "S'ha enviat una sol·licitud d'amistat."
 
-#: .\friends\views.py:371
+#: .\friends\views.py:375
 msgid "No friendship request."
 msgstr "Cap sol·licitud d'amistat."
 
-#: .\friends\views.py:441
+#: .\friends\views.py:445
 msgid "Friendship request accepted."
 msgstr "S'ha acceptat la sol·licitud d'amistat."
 
-#: .\friends\views.py:468
+#: .\friends\views.py:472
 msgid "Friendship request rejected."
 msgstr "S'ha rebutjat la sol·licitud d'amistat."
 
@@ -2702,11 +2702,11 @@ msgstr "marca de lectura"
 msgid "read marks"
 msgstr "marques de lectura"
 
-#: .\settings\base.py:232
+#: .\settings\base.py:233
 msgid "English"
 msgstr "anglès"
 
-#: .\settings\base.py:233
+#: .\settings\base.py:234
 msgid "Hebrew"
 msgstr "hebreu"
 
