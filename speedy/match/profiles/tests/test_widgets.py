@@ -26,15 +26,6 @@ if (django_settings.TESTS):
             Mixin for widget test cases, creating a request factory and a helper to build a widget for a viewer and a user.
             """
 
-            def set_up(self):
-                """
-                Creates a request factory, an active user and another active user (the viewer).
-                """
-                super().set_up()
-                self.factory = RequestFactory()
-                self.user = ActiveUserFactory()
-                self.viewer = ActiveUserFactory()
-
             def get_widget(self, widget_class, viewer, user=None):
                 """
                 Creates a widget of the given class, for the given viewer and user.
@@ -51,6 +42,15 @@ if (django_settings.TESTS):
                 request = self.factory.get('/')
                 request.user = viewer
                 return widget_class(request=request, user=(self.user if (user is None) else user), viewer=viewer)
+
+            def set_up(self):
+                """
+                Creates a request factory, an active user and another active user (the viewer).
+                """
+                super().set_up()
+                self.factory = RequestFactory()
+                self.user = ActiveUserFactory()
+                self.viewer = ActiveUserFactory()
 
 
         @only_on_speedy_match
