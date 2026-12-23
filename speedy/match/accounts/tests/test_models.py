@@ -121,6 +121,129 @@ if (django_settings.TESTS):
                 self.assertListEqual(list1=valid_values, list2=[value for value in values_to_test if (value not in invalid_values)])
                 self._assert_list_2_does_not_contain_elements_in_list_1(list_1=invalid_values, list_2=valid_values)
 
+            def _save_user_and_profile_and_assert_exceptions_for_integer_list(self, user, field_name_list, value_to_test, null):
+                """
+                Saves the user/profile and asserts the expected exception for an invalid list of integer field values.
+
+                :param user: The user whose profile is being saved.
+                :type user: User
+                :param field_name_list: The list of field names under test.
+                :type field_name_list: list or tuple
+                :param value_to_test: The list of invalid values assigned to the fields (same length as field_name_list).
+                :type value_to_test: list or tuple
+                :param null: Whether the fields allow null values.
+                :type null: bool
+                """
+                self.assertIs(expr1=(isinstance(field_name_list, (list, tuple))), expr2=True)
+                self.assertIs(expr1=(isinstance(value_to_test, (list, tuple))), expr2=True)
+                self.assertEqual(first=len(field_name_list), second=len(value_to_test))
+                with self.assertRaises(ValidationError) as cm:
+                    user.save_user_and_profile()
+                if ((null is False) and (all(value_to_test[i] in self._none_list for i in range(len(value_to_test))))):
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name_list(field_name_list=field_name_list))
+                else:
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_an_integer_errors_dict_by_field_name_list_and_value_list(field_name_list=field_name_list, value_list=value_to_test))
+
+            def _save_user_and_profile_and_assert_exceptions_for_integer(self, user, field_name, value_to_test, null, choices_only):
+                """
+                Saves the user/profile and asserts the expected exception for an invalid integer field value.
+
+                :param user: The user whose profile is being saved.
+                :type user: User
+                :param field_name: The name of the field under test.
+                :type field_name: str
+                :param value_to_test: The invalid value assigned to the field.
+                :param null: Whether the field allows null values.
+                :type null: bool
+                :param choices_only: Whether the field only accepts a limited set of choices (no min/max range checks).
+                :type choices_only: bool
+                """
+                if ((null is True) and (value_to_test in self._empty_string_list)):
+                    with self.assertRaises(ValueError) as cm:
+                        user.save_user_and_profile()
+                    self.assertEqual(first=str(cm.exception), second="Field '{field_name}' expected a number but got ''.".format(field_name=field_name))
+                else:
+                    with self.assertRaises(ValidationError) as cm:
+                        user.save_user_and_profile()
+                    if ((null is False) and (value_to_test in self._none_list)):
+                        self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name(field_name=field_name))
+                    elif (isinstance(value_to_test, int)):
+                        if ((choices_only is False) and (value_to_test < -32768)):
+                            self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_is_greater_than_or_equal_to_minus_32768_errors_dict_by_field_name(field_name=field_name))
+                        elif ((choices_only is False) and (value_to_test >= 32768)):
+                            self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_is_less_than_or_equal_to_32767_errors_dict_by_field_name(field_name=field_name))
+                        else:
+                            self.assertDictEqual(d1=dict(cm.exception), d2=self._value_is_not_a_valid_choice_errors_dict_by_field_name_and_value(field_name=field_name, value=value_to_test))
+                    else:
+                        self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_an_integer_errors_dict_by_field_name_and_value(field_name=field_name, value=value_to_test))
+
+            def _save_user_and_profile_and_assert_exceptions_for_string(self, user, field_name, value_to_test, max_length):
+                """
+                Saves the user/profile and asserts the expected "value too long" exception for an invalid string field value.
+
+                :param user: The user whose profile is being saved.
+                :type user: User
+                :param field_name: The name of the field under test.
+                :type field_name: str
+                :param value_to_test: The too-long value assigned to the field.
+                :type value_to_test: str
+                :param max_length: The field's maximum allowed length.
+                :type max_length: int
+                """
+                with self.assertRaises(ValidationError) as cm:
+                    user.save_user_and_profile()
+                self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_has_at_most_max_length_characters_errors_dict_by_field_name_and_max_length_and_value_length(field_name=field_name, max_length=max_length, value_length=len(value_to_test)))
+
+            def _save_user_and_profile_and_assert_exceptions_for_gender_to_match(self, user, field_name, value_to_test):
+                """
+                Saves the user/profile and asserts the expected exception for an invalid gender_to_match field value.
+
+                :param user: The user whose profile is being saved.
+                :type user: User
+                :param field_name: The name of the field under test (expected to be 'gender_to_match').
+                :type field_name: str
+                :param value_to_test: The invalid value assigned to the field (None or an iterable containing an invalid gender).
+                """
+                if (value_to_test is None):
+                    with self.assertRaises(TypeError) as cm:
+                        user.save_user_and_profile()
+                    self.assertEqual(first=str(cm.exception), second="'NoneType' object is not iterable")
+                else:
+                    with self.assertRaises(ValidationError) as cm:
+                        user.save_user_and_profile()
+                    index = None
+                    value = None
+                    val = sorted(list(set(value_to_test)))
+                    for i in range(len(val)):
+                        if (index is None):
+                            if (not (validators.gender_is_valid(gender=val[i]))):
+                                index = i + 1
+                                value = val[i]
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._item_in_the_array_did_not_validate_value_is_not_a_valid_choice_errors_dict_by_field_name_and_index_and_value(field_name=field_name, index=index, value=value))
+
+            def _save_user_and_profile_and_assert_exceptions_for_jsonfield(self, user, field_name, value_to_test, blank, null):
+                """
+                Saves the user/profile and asserts the expected exception for an invalid JSON field value.
+
+                :param user: The user whose profile is being saved.
+                :type user: User
+                :param field_name: The name of the field under test.
+                :type field_name: str
+                :param value_to_test: The invalid value assigned to the field.
+                :param blank: Whether the field allows blank values.
+                :type blank: bool
+                :param null: Whether the field allows null values.
+                :type null: bool
+                """
+                with self.assertRaises(ValidationError) as cm:
+                    user.save_user_and_profile()
+                if ((null is False) and (value_to_test in self._none_list)):
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name(field_name=field_name))
+                elif ((blank is False) and (value_to_test in self._empty_string_list + [list(), tuple(), dict()])):
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_blank_errors_dict_by_field_name(field_name=field_name))
+                else:
+                    self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_valid_json_errors_dict_by_field_name(field_name=field_name))
+
             def get_default_user_doron(self):
                 """
                 Returns a default (non-active-on-Speedy-Match) user fixture named Doron Matalon, with a vegan diet.
@@ -249,129 +372,6 @@ if (django_settings.TESTS):
                 self.assertSetEqual(set1=set(all_fields), set2=set(_all_fields))
                 for field_name in all_fields:
                     utils.validate_field(field_name=field_name, user=user)
-
-            def save_user_and_profile_and_assert_exceptions_for_integer(self, user, field_name, value_to_test, null, choices_only):
-                """
-                Saves the user/profile and asserts the expected exception for an invalid integer field value.
-
-                :param user: The user whose profile is being saved.
-                :type user: User
-                :param field_name: The name of the field under test.
-                :type field_name: str
-                :param value_to_test: The invalid value assigned to the field.
-                :param null: Whether the field allows null values.
-                :type null: bool
-                :param choices_only: Whether the field only accepts a limited set of choices (no min/max range checks).
-                :type choices_only: bool
-                """
-                if ((null is True) and (value_to_test in self._empty_string_list)):
-                    with self.assertRaises(ValueError) as cm:
-                        user.save_user_and_profile()
-                    self.assertEqual(first=str(cm.exception), second="Field '{field_name}' expected a number but got ''.".format(field_name=field_name))
-                else:
-                    with self.assertRaises(ValidationError) as cm:
-                        user.save_user_and_profile()
-                    if ((null is False) and (value_to_test in self._none_list)):
-                        self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name(field_name=field_name))
-                    elif (isinstance(value_to_test, int)):
-                        if ((choices_only is False) and (value_to_test < -32768)):
-                            self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_is_greater_than_or_equal_to_minus_32768_errors_dict_by_field_name(field_name=field_name))
-                        elif ((choices_only is False) and (value_to_test >= 32768)):
-                            self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_is_less_than_or_equal_to_32767_errors_dict_by_field_name(field_name=field_name))
-                        else:
-                            self.assertDictEqual(d1=dict(cm.exception), d2=self._value_is_not_a_valid_choice_errors_dict_by_field_name_and_value(field_name=field_name, value=value_to_test))
-                    else:
-                        self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_an_integer_errors_dict_by_field_name_and_value(field_name=field_name, value=value_to_test))
-
-            def save_user_and_profile_and_assert_exceptions_for_string(self, user, field_name, value_to_test, max_length):
-                """
-                Saves the user/profile and asserts the expected "value too long" exception for an invalid string field value.
-
-                :param user: The user whose profile is being saved.
-                :type user: User
-                :param field_name: The name of the field under test.
-                :type field_name: str
-                :param value_to_test: The too-long value assigned to the field.
-                :type value_to_test: str
-                :param max_length: The field's maximum allowed length.
-                :type max_length: int
-                """
-                with self.assertRaises(ValidationError) as cm:
-                    user.save_user_and_profile()
-                self.assertDictEqual(d1=dict(cm.exception), d2=self._ensure_this_value_has_at_most_max_length_characters_errors_dict_by_field_name_and_max_length_and_value_length(field_name=field_name, max_length=max_length, value_length=len(value_to_test)))
-
-            def save_user_and_profile_and_assert_exceptions_for_gender_to_match(self, user, field_name, value_to_test):
-                """
-                Saves the user/profile and asserts the expected exception for an invalid gender_to_match field value.
-
-                :param user: The user whose profile is being saved.
-                :type user: User
-                :param field_name: The name of the field under test (expected to be 'gender_to_match').
-                :type field_name: str
-                :param value_to_test: The invalid value assigned to the field (None or an iterable containing an invalid gender).
-                """
-                if (value_to_test is None):
-                    with self.assertRaises(TypeError) as cm:
-                        user.save_user_and_profile()
-                    self.assertEqual(first=str(cm.exception), second="'NoneType' object is not iterable")
-                else:
-                    with self.assertRaises(ValidationError) as cm:
-                        user.save_user_and_profile()
-                    index = None
-                    value = None
-                    val = sorted(list(set(value_to_test)))
-                    for i in range(len(val)):
-                        if (index is None):
-                            if (not (validators.gender_is_valid(gender=val[i]))):
-                                index = i + 1
-                                value = val[i]
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._item_in_the_array_did_not_validate_value_is_not_a_valid_choice_errors_dict_by_field_name_and_index_and_value(field_name=field_name, index=index, value=value))
-
-            def save_user_and_profile_and_assert_exceptions_for_jsonfield(self, user, field_name, value_to_test, blank, null):
-                """
-                Saves the user/profile and asserts the expected exception for an invalid JSON field value.
-
-                :param user: The user whose profile is being saved.
-                :type user: User
-                :param field_name: The name of the field under test.
-                :type field_name: str
-                :param value_to_test: The invalid value assigned to the field.
-                :param blank: Whether the field allows blank values.
-                :type blank: bool
-                :param null: Whether the field allows null values.
-                :type null: bool
-                """
-                with self.assertRaises(ValidationError) as cm:
-                    user.save_user_and_profile()
-                if ((null is False) and (value_to_test in self._none_list)):
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name(field_name=field_name))
-                elif ((blank is False) and (value_to_test in self._empty_string_list + [list(), tuple(), dict()])):
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_blank_errors_dict_by_field_name(field_name=field_name))
-                else:
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_valid_json_errors_dict_by_field_name(field_name=field_name))
-
-            def save_user_and_profile_and_assert_exceptions_for_integer_list(self, user, field_name_list, value_to_test, null):
-                """
-                Saves the user/profile and asserts the expected exception for an invalid list of integer field values.
-
-                :param user: The user whose profile is being saved.
-                :type user: User
-                :param field_name_list: The list of field names under test.
-                :type field_name_list: list or tuple
-                :param value_to_test: The list of invalid values assigned to the fields (same length as field_name_list).
-                :type value_to_test: list or tuple
-                :param null: Whether the fields allow null values.
-                :type null: bool
-                """
-                self.assertIs(expr1=(isinstance(field_name_list, (list, tuple))), expr2=True)
-                self.assertIs(expr1=(isinstance(value_to_test, (list, tuple))), expr2=True)
-                self.assertEqual(first=len(field_name_list), second=len(value_to_test))
-                with self.assertRaises(ValidationError) as cm:
-                    user.save_user_and_profile()
-                if ((null is False) and (all(value_to_test[i] in self._none_list for i in range(len(value_to_test))))):
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._this_field_cannot_be_null_errors_dict_by_field_name_list(field_name_list=field_name_list))
-                else:
-                    self.assertDictEqual(d1=dict(cm.exception), d2=self._value_must_be_an_integer_errors_dict_by_field_name_list_and_value_list(field_name_list=field_name_list, value_list=value_to_test))
 
             def run_test_validate_profile_and_activate_raises_an_exception(self, test_settings):
                 """
@@ -678,21 +678,21 @@ if (django_settings.TESTS):
                         can_save_user_and_profile_set.add(can_save_user_and_profile)
                         if (not (can_save_user_and_profile)):
                             if (field_name in ['height']):
-                                self.save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=True, choices_only=False)
+                                self._save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=True, choices_only=False)
                             elif (field_name in ['city']):
-                                self.save_user_and_profile_and_assert_exceptions_for_string(user=user, field_name=to_attribute(name=field_name), value_to_test=value_to_test, max_length=120)
+                                self._save_user_and_profile_and_assert_exceptions_for_string(user=user, field_name=to_attribute(name=field_name), value_to_test=value_to_test, max_length=120)
                             elif (field_name in ['profile_description', 'children', 'more_children', 'match_description']):
-                                self.save_user_and_profile_and_assert_exceptions_for_string(user=user, field_name=to_attribute(name=field_name), value_to_test=value_to_test, max_length=50000)
+                                self._save_user_and_profile_and_assert_exceptions_for_string(user=user, field_name=to_attribute(name=field_name), value_to_test=value_to_test, max_length=50000)
                             elif (field_name in ['diet', 'smoking_status', 'relationship_status']):
-                                self.save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=False, choices_only=True)
+                                self._save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=False, choices_only=True)
                             elif (field_name in ['min_age_to_match', 'max_age_to_match']):
-                                self.save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=False, choices_only=False)
+                                self._save_user_and_profile_and_assert_exceptions_for_integer(user=user, field_name=field_name, value_to_test=value_to_test, null=False, choices_only=False)
                             elif (field_name in ['min_max_age_to_match']):
-                                self.save_user_and_profile_and_assert_exceptions_for_integer_list(user=user, field_name_list=['min_age_to_match', 'max_age_to_match'], value_to_test=value_to_test, null=False)
+                                self._save_user_and_profile_and_assert_exceptions_for_integer_list(user=user, field_name_list=['min_age_to_match', 'max_age_to_match'], value_to_test=value_to_test, null=False)
                             elif (field_name in ['gender_to_match']):
-                                self.save_user_and_profile_and_assert_exceptions_for_gender_to_match(user=user, field_name=field_name, value_to_test=value_to_test)
+                                self._save_user_and_profile_and_assert_exceptions_for_gender_to_match(user=user, field_name=field_name, value_to_test=value_to_test)
                             elif (field_name in ['diet_match', 'smoking_status_match', 'relationship_status_match']):
-                                self.save_user_and_profile_and_assert_exceptions_for_jsonfield(user=user, field_name=field_name, value_to_test=value_to_test, blank=False, null=False)
+                                self._save_user_and_profile_and_assert_exceptions_for_jsonfield(user=user, field_name=field_name, value_to_test=value_to_test, blank=False, null=False)
                             else:
                                 raise Exception("Unexpected: can_save_user_and_profile={}, value_to_test={}".format(can_save_user_and_profile, value_to_test))
                             model_save_failures_count += 1

@@ -28,6 +28,29 @@ if (django_settings.TESTS):
             Base mixin for testing the feedback view, covering form display, submission by visitors and logged-in users, validation errors, and that Feedback deletion via querysets is disabled.
             """
 
+            def _check_feedback(self, feedback, expected_sender_id, expected_sender_name, expected_sender_email, expected_text):
+                """
+                Asserts the given Feedback instance matches the expected feedback type, report entity/file ids, sender, and text.
+
+                :param feedback: The Feedback instance to check.
+                :type feedback: speedy.core.contact_by_form.models.Feedback
+                :param expected_sender_id: The expected sender's primary key, or None.
+                :type expected_sender_id: int or None
+                :param expected_sender_name: The expected sender name.
+                :type expected_sender_name: str
+                :param expected_sender_email: The expected sender email.
+                :type expected_sender_email: str
+                :param expected_text: The expected feedback text.
+                :type expected_text: str
+                """
+                self.assertEqual(first=feedback.type, second=self.expected_feedback_type)
+                self.assertEqual(first=feedback.report_entity_id, second=self.expected_report_entity_id)
+                self.assertEqual(first=feedback.report_file_id, second=self.expected_report_file_id)
+                self.assertEqual(first=feedback.sender_id, second=expected_sender_id)
+                self.assertEqual(first=feedback.sender_name, second=expected_sender_name)
+                self.assertEqual(first=feedback.sender_email, second=expected_sender_email)
+                self.assertEqual(first=feedback.text, second=expected_text)
+
             def set_up_class(self):
                 """
                 Not implemented in this mixin - must be overridden by subclasses to set the expected feedback type and report entity/file ids.
@@ -63,29 +86,6 @@ if (django_settings.TESTS):
                 self.set_up_class()
                 self.page_url = self.get_page_url()
 
-            def check_feedback(self, feedback, expected_sender_id, expected_sender_name, expected_sender_email, expected_text):
-                """
-                Asserts the given Feedback instance matches the expected feedback type, report entity/file ids, sender, and text.
-
-                :param feedback: The Feedback instance to check.
-                :type feedback: speedy.core.contact_by_form.models.Feedback
-                :param expected_sender_id: The expected sender's primary key, or None.
-                :type expected_sender_id: int or None
-                :param expected_sender_name: The expected sender name.
-                :type expected_sender_name: str
-                :param expected_sender_email: The expected sender email.
-                :type expected_sender_email: str
-                :param expected_text: The expected feedback text.
-                :type expected_text: str
-                """
-                self.assertEqual(first=feedback.type, second=self.expected_feedback_type)
-                self.assertEqual(first=feedback.report_entity_id, second=self.expected_report_entity_id)
-                self.assertEqual(first=feedback.report_file_id, second=self.expected_report_file_id)
-                self.assertEqual(first=feedback.sender_id, second=expected_sender_id)
-                self.assertEqual(first=feedback.sender_name, second=expected_sender_name)
-                self.assertEqual(first=feedback.sender_email, second=expected_sender_email)
-                self.assertEqual(first=feedback.text, second=expected_text)
-
             def run_test_visitor_can_submit_form(self, data):
                 """
                 Submits the feedback form as a visitor with the given data and asserts a Feedback instance is created, matching the submitted data, and the response redirects to the thank-you page.
@@ -98,7 +98,7 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url='/contact/thank-you/', status_code=302, target_status_code=200)
                 self.assertEqual(first=Feedback.objects.count(), second=1)
                 feedback = Feedback.objects.first()
-                self.check_feedback(feedback=feedback, expected_sender_id=None, expected_sender_name=data['sender_name'], expected_sender_email=data['sender_email'], expected_text=data['text'])
+                self._check_feedback(feedback=feedback, expected_sender_id=None, expected_sender_name=data['sender_name'], expected_sender_email=data['sender_email'], expected_text=data['text'])
 
             def test_visitor_can_see_feedback_form(self):
                 """
@@ -281,7 +281,7 @@ if (django_settings.TESTS):
                 self.assertRedirects(response=r, expected_url='/contact/thank-you/', status_code=302, target_status_code=200)
                 self.assertEqual(first=Feedback.objects.count(), second=1)
                 feedback = Feedback.objects.first()
-                self.check_feedback(feedback=feedback, expected_sender_id=self.user.pk, expected_sender_name='', expected_sender_email='', expected_text=data['text'])
+                self._check_feedback(feedback=feedback, expected_sender_id=self.user.pk, expected_sender_name='', expected_sender_email='', expected_text=data['text'])
                 self.assertEqual(first=len(mail.outbox), second=1)
                 self.assertEqual(first=mail.outbox[0].subject, second='{}: {}'.format(self.site_name, str(feedback)))
 

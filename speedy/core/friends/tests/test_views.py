@@ -1530,6 +1530,18 @@ if (django_settings.TESTS):
             Mixin that tests the object list rendered by the friend list, received friendship requests and sent friendship requests views, used by the three OnlyEnglishTestCase classes below.
             """
 
+            def _update_users_gender_to_match_to_gender_other(self):
+                """
+                Update user_3, user_5 and user_7 to only match users of gender "other", to test filtering by match on Speedy Match.
+                """
+                self.user_3.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
+                self.user_5.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
+                self.user_7.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
+                self.user_3.save_user_and_profile()
+                self.user_5.save_user_and_profile()
+                self.user_7.save_user_and_profile()
+                self.user_1 = User.objects.get(pk=self.user_1.pk)
+
             def set_up(self):
                 """
                 Create eight users with several friendships and friendship requests, and staggered last-visit times, with some users set to a long-inactive last visit.
@@ -1580,18 +1592,6 @@ if (django_settings.TESTS):
                 self.user_8.save_user_and_profile()
                 self.user_1 = User.objects.get(pk=self.user_1.pk)
 
-            def update_users_gender_to_match_to_gender_other(self):
-                """
-                Update user_3, user_5 and user_7 to only match users of gender "other", to test filtering by match on Speedy Match.
-                """
-                self.user_3.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
-                self.user_5.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
-                self.user_7.speedy_match_profile.gender_to_match = [User.GENDER_OTHER]
-                self.user_3.save_user_and_profile()
-                self.user_5.save_user_and_profile()
-                self.user_7.save_user_and_profile()
-                self.user_1 = User.objects.get(pk=self.user_1.pk)
-
 
         @only_on_sites_with_login
         class UserFriendListViewObjectListOnlyEnglishTestCase(FriendListsViewsObjectListTestCaseMixin, SiteTestCase):
@@ -1615,7 +1615,7 @@ if (django_settings.TESTS):
                 self.assertListEqual(list1=users_list, list2=[self.user_3, self.user_4])
                 self.assertEqual(first=self.user_1.site_friends, second=self.user_1.speedy_net_friends)
 
-                self.update_users_gender_to_match_to_gender_other()
+                self._update_users_gender_to_match_to_gender_other()
                 self.assertIs(expr1=all([(friendship.to_user == self.user_1) for friendship in self.user_1.site_friends]), expr2=True)
                 users_list = [friendship.from_user for friendship in self.user_1.site_friends]
                 self.assertEqual(first=len(users_list), second=len(self.user_1.site_friends))
@@ -1650,7 +1650,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=len(users_list), second=2)
                 self.assertListEqual(list1=users_list, list2=[self.user_7, self.user_8])
 
-                self.update_users_gender_to_match_to_gender_other()
+                self._update_users_gender_to_match_to_gender_other()
                 self.assertIs(expr1=all([(friendship.to_user == self.user_1) for friendship in self.user_1.received_friendship_requests]), expr2=True)
                 users_list = [friendship.from_user for friendship in self.user_1.received_friendship_requests]
                 self.assertEqual(first=len(users_list), second=len(self.user_1.received_friendship_requests))
@@ -1674,7 +1674,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=len(users_list), second=2)
                 self.assertListEqual(list1=users_list, list2=[self.user_5, self.user_6])
 
-                self.update_users_gender_to_match_to_gender_other()
+                self._update_users_gender_to_match_to_gender_other()
                 self.assertIs(expr1=all([(friendship.from_user == self.user_1) for friendship in self.user_1.sent_friendship_requests]), expr2=True)
                 users_list = [friendship.to_user for friendship in self.user_1.sent_friendship_requests]
                 self.assertEqual(first=len(users_list), second=len(self.user_1.sent_friendship_requests))

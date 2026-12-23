@@ -39,7 +39,7 @@ if (django_settings.TESTS):
             Tests the Entity model's validations and behavior, such as slug/username/id generation, length limits and reserved usernames.
             """
 
-            def create_one_entity(self):
+            def _create_one_entity(self):
                 """
                 Creates and saves one Entity with a fixed slug and username, and asserts its username, slug and id are set correctly.
 
@@ -131,7 +131,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that an entity with an id whose first character is '0' is invalid, since the first character must be a non-zero digit, and saving it raises a ValidationError.
                 """
-                old_entity = self.create_one_entity()
+                old_entity = self._create_one_entity()
                 old_entity_id = old_entity.id
                 old_entity_id_as_list = list(old_entity_id)
                 old_entity_id_as_list[0] = '0'
@@ -156,7 +156,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that an entity with an id longer than the maximum length (16 characters) is invalid, and saving it raises a ValidationError for illegal characters and exceeding the maximum length.
                 """
-                old_entity = self.create_one_entity()
+                old_entity = self._create_one_entity()
                 old_entity_id = old_entity.id
                 new_entity_id = '{}1'.format(old_entity_id)
                 self.assertNotEqual(first=new_entity_id, second=old_entity_id)
@@ -174,7 +174,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that an entity with an id whose first character is a non-digit (e.g. '_', a letter, or a special character) is invalid, and saving it raises a ValidationError.
                 """
-                old_entity = self.create_one_entity()
+                old_entity = self._create_one_entity()
                 old_entity_id = old_entity.id
                 old_entity_id_as_list = list(old_entity_id)
                 old_entity_id_as_list[0] = random.choice(['_', 'k', 'K', '!', '@', '#'])
@@ -199,7 +199,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that an entity with an id shorter than the required length (14 characters) is invalid, and saving it raises a ValidationError for illegal characters.
                 """
-                old_entity = self.create_one_entity()
+                old_entity = self._create_one_entity()
                 old_entity_id = old_entity.id
                 new_entity_id = '{}'.format(old_entity_id[:14])
                 self.assertNotEqual(first=new_entity_id, second=old_entity_id)
@@ -874,7 +874,7 @@ if (django_settings.TESTS):
             Tests the User model's validations and behavior, such as required fields, slug/username/id generation, password handling, and concurrency protection.
             """
 
-            def create_one_user(self):
+            def _create_one_user(self):
                 """
                 Creates and saves one default user with a fixed slug and username, and asserts its username, slug and id are set correctly.
 
@@ -1241,7 +1241,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that creating a user with an id whose first character is '0' raises a ValidationError, since the first character must be a non-zero digit.
                 """
-                old_user = self.create_one_user()
+                old_user = self._create_one_user()
                 old_user_id = old_user.id
                 old_user_id_as_list = list(old_user_id)
                 old_user_id_as_list[0] = '0'
@@ -1256,7 +1256,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that creating a user with an id longer than the maximum length (16 characters) raises a ValidationError for illegal characters and exceeding the maximum length.
                 """
-                old_user = self.create_one_user()
+                old_user = self._create_one_user()
                 old_user_id = old_user.id
                 new_user_id = '{}1'.format(old_user_id)
                 self.assertNotEqual(first=new_user_id, second=old_user_id)
@@ -1268,7 +1268,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that creating a user with an id whose first character is a non-digit (e.g. '_', a letter, or a special character) raises a ValidationError.
                 """
-                old_user = self.create_one_user()
+                old_user = self._create_one_user()
                 old_user_id = old_user.id
                 old_user_id_as_list = list(old_user_id)
                 old_user_id_as_list[0] = random.choice(['_', 'k', 'K', '!', '@', '#'])
@@ -1283,7 +1283,7 @@ if (django_settings.TESTS):
                 """
                 Asserts that creating a user with an id shorter than the required length (14 characters) raises a ValidationError for illegal characters.
                 """
-                old_user = self.create_one_user()
+                old_user = self._create_one_user()
                 old_user_id = old_user.id
                 new_user_id = '{}'.format(old_user_id[:14])
                 self.assertNotEqual(first=new_user_id, second=old_user_id)

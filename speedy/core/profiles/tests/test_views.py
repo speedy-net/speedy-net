@@ -127,6 +127,13 @@ if (django_settings.TESTS):
                 """
                 self.assertIs(expr1=((escape(text=text) in page) or (text in page)), expr2=False)
 
+            def _deactivate_user(self):
+                """
+                Deactivate the profile's user.
+                """
+                self.user.is_active = False
+                self.user.save()
+
             def set_up(self):
                 """
                 Creates a user with a fixed name, slug, date of birth and gender (chosen at random from a small set of profiles, in a language-specific alphabet when applicable), builds the user's profile URL, and creates another active user.
@@ -173,13 +180,6 @@ if (django_settings.TESTS):
                 self.user_profile_url = '/{}/'.format(self.user.slug)
                 self.other_user = ActiveUserFactory()
 
-            def deactivate_user(self):
-                """
-                Deactivate the profile's user.
-                """
-                self.user.is_active = False
-                self.user.save()
-
             def run_test_user_profile_not_logged_in(self):
                 """
                 Asserts an anonymous visitor sees the profile (on Speedy Net, with date of birth visibility controlled by access settings) or is redirected to login (on Speedy Match), and gets a 404 once the user is deactivated (redirected to login on Speedy Match).
@@ -211,7 +211,7 @@ if (django_settings.TESTS):
                     self.assertRedirects(response=r, expected_url=expected_url, status_code=302, target_status_code=200)
                 else:
                     raise NotImplementedError("Unsupported SITE_ID.")
-                self.deactivate_user()
+                self._deactivate_user()
                 r = self.client.get(path=self.user_profile_url)
                 if (not (is_login_required)):
                     self.assertEqual(first=r.status_code, second=404)
@@ -354,7 +354,7 @@ if (django_settings.TESTS):
                     self.assertEqual(first=r.status_code, second=200)
                     self.assertNotIn(member="<title>{}</title>".format(escape(text=self.expected_title_no_match[self.site.id])), container=r.content.decode())
                     self.assertIn(member="<title>{}</title>".format(escape(text=self.expected_title[self.site.id])), container=r.content.decode())
-                self.deactivate_user()
+                self._deactivate_user()
                 r = self.client.get(path=self.user_profile_url)
                 self.assertEqual(first=r.status_code, second=404)
                 self.assertNotIn(member="<title>{}</title>".format(escape(text=self.expected_title[self.site.id])), container=r.content.decode())
@@ -383,7 +383,7 @@ if (django_settings.TESTS):
                 self.assertIn(member=escape(text=self.user_birth_year), container=r.content.decode())
                 self.assertIn(member=escape(text=self.user_birth_date), container=r.content.decode())
                 self.assertNotIn(member=escape(text=self.not_user_birth_date), container=r.content.decode())
-                self.deactivate_user()
+                self._deactivate_user()
                 r = self.client.get(path=self.user_profile_url)
                 if (django_settings.SITE_ID == django_settings.SPEEDY_NET_SITE_ID):
                     # ~~~~ TODO: should redirect to '/welcome/'.
@@ -403,7 +403,7 @@ if (django_settings.TESTS):
                 Friend.objects.add_friend(from_user=self.user, to_user=self.other_user).accept()
                 self.assertIs(expr1=Friend.objects.are_friends(user1=self.user, user2=self.other_user), expr2=True)
                 self.client.login(username=self.other_user.slug, password=tests_settings.USER_PASSWORD)
-                self.deactivate_user()
+                self._deactivate_user()
                 r = self.client.get(path=self.user_profile_url)
                 self.assertEqual(first=r.status_code, second=404)
                 self._assert_text_in_page(text=self.expected_404_title[self.site.id], page=r.content.decode())
