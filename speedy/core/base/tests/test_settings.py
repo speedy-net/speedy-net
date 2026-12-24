@@ -79,7 +79,7 @@ if (django_settings.TESTS):
                 self.assertEqual(first=slug_dict["slug_length"], second=len(slug))
                 self.assertIn(member=len(username), container={29, 30, 31, 32})
                 self.assertIn(member=len(slug), container={57, 59, 61, 63})
-                self.assertIn(member=len(slug), container={len(username) * 2, (len(username) * 2) - 1})
+                self.assertIn(member=len(slug), container={(len(username) * 2) - 1})
             self.assertEqual(first=len(username_set), second=8)
             self.assertEqual(first=len(slug_set), second=8)
             self.assertEqual(first=len(username_length_set), second=4)
