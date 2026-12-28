@@ -158,7 +158,9 @@ if (django_settings.TESTS):
                     print()
                 tests = []
             for test in tests:
-                test.addCleanup(self._save_test_time, test.id(), test.get_elapsed_time)
+                # Tests which failed to load (such as a nonexistent test label) are not instances of SiteTestCase and don't have `get_elapsed_time`.
+                if (isinstance(test, SiteTestCase)):
+                    test.addCleanup(self._save_test_time, test.id(), test.get_elapsed_time)
             return super().test_suite(tests=tests)
 
         def setup_test_environment(self, **kwargs):
